@@ -85,3 +85,10 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 58. Outcome visibility, not activity counts: let the owner mark a lead "replied" / "won", and show "3 conversations started this week" instead of "16 actions". GATED until 3+ interviews confirm the same gap.
 59. Lead-to-offer fit: Lead Finder returns local phone-first businesses; practitioners hunt global B2B on email/LinkedIn. Test in interviews whether the leads are the wrong kind or unreachable in their channel. Do not rebuild for n=1.
 60. Against an 18-tool stack we are the 19th tool. Win by replacing three steps with one outcome, or by plugging into their stack. Decide after the ten interviews.
+
+## AI BUSINESS 2027 DIRECTION (logged 29 Nov 2026, gated)
+61. Vision kept as FUTURE: everyday companion + business memory + connected execution. UNLOCKS AT 10 PAYING CUSTOMERS, not before.
+62. Taken now (cheap, reuses shipped code): in-app "Today" screen from digestFor() (rule-based, zero AI cost); account-aware assistant scoped to the user's own leads/invoices.
+63. Refused now: general chatbot, idea generator for non-owners, seven-pillar nav, multi-model orchestration, 12-deliverable audit. Reason: free-tier AI burn with no revenue; solo-founder weeks are the scarce resource.
+64. One-hour targeted audit instead of Phase 0: assistant count/context, history storage, AI cost per tier, mobile reach, dead tables.
+65. Preservation register (verified this week): auth, Paystack verify+webhook, digest+hours cron, lead finder, follow-up drafts, invoices, bookings, partners kit, pricing truth. Nothing may break when the Today screen lands.
