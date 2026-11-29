@@ -92,3 +92,5 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 63. Refused now: general chatbot, idea generator for non-owners, seven-pillar nav, multi-model orchestration, 12-deliverable audit. Reason: free-tier AI burn with no revenue; solo-founder weeks are the scarce resource.
 64. One-hour targeted audit instead of Phase 0: assistant count/context, history storage, AI cost per tier, mobile reach, dead tables.
 65. Preservation register (verified this week): auth, Paystack verify+webhook, digest+hours cron, lead finder, follow-up drafts, invoices, bookings, partners kit, pricing truth. Nothing may break when the Today screen lands.
+
+70. RULE: no whole-file rewrites of existing public pages. Inspect, then surgical edits. The 28 Nov landing rewrite lost SEO/FAQ/footer and had to be reverted.
