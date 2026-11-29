@@ -51,4 +51,5 @@ function render(){
 fetch("/providers.json").then(function(r){return r.json();}).then(function(j){ALL=Array.isArray(j)?j:[];render();}).catch(function(){document.getElementById("list").innerHTML="<p class='m'>Could not load providers. Refresh in a moment.</p>";});
 document.getElementById("q").oninput=render;
 document.getElementById("cat").onchange=render;
-</script></body></html>
+</script><script src="/update-check.js"></script>
+</body></html>

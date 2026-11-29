@@ -34,4 +34,5 @@ document.getElementById("ask").onclick=function(){var v=document.getElementById(
   var cb=document.getElementById("copycoach");cb.style.display="inline-block";cb.onclick=function(){navigator.clipboard.writeText(j.reply);};});};
 api("/api/growth/today").then(function(j){if(j&&j.success)paintThread(j.thread);});
 load();
-</script></body></html>
+</script><script src="/update-check.js"></script>
+</body></html>

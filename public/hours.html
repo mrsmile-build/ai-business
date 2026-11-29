@@ -34,4 +34,5 @@ document.getElementById("save").onclick=function(){
   var m=document.getElementById("msg");m.textContent="Saving...";
   api("/api/working-hours","POST",{timezone:tzSel.value,work_hours:wh,digest_hour:parseInt(document.getElementById("dh").value,10),digest_enabled:document.getElementById("en").checked}).then(function(j){m.textContent=j.success?"Saved. The assistant keeps your hours.":(j.error||"Failed");});
 };
-</script></body></html>
+</script><script src="/update-check.js"></script>
+</body></html>

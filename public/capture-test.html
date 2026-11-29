@@ -17,4 +17,5 @@ document.getElementById("b").onclick=async function(){
   var r=await fetch("/api/leads/capture",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+t},body:JSON.stringify({name:"Capture Test "+new Date().toISOString().slice(11,19),phone:"08012345678",source:"capture_test_page"})});
   o.textContent=r.status+" "+(await r.text());
 };
-</script></body></html>
+</script><script src="/update-check.js"></script>
+</body></html>
