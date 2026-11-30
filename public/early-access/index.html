@@ -33,4 +33,4 @@ function eaSubmit(){
   .then(function(r){return r.json()}).then(function(d){ if(d.success){ msg(EA_EARN?"You're on the earn waitlist! We'll contact you when the first cohort opens.":"You're on the list! We'll email you when early access opens."); } else { msg(d.error||"Could not join."); } })
   .catch(function(){msg("Network error.");});
 }
-</script><script src="/movebar.js"></script></body></html>
+</script></body></html>

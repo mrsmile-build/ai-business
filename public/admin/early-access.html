@@ -46,4 +46,4 @@ if(!localStorage.getItem("token")){document.getElementById("status").innerHTML='
   document.getElementById("rows").innerHTML=rb||"<tr><td colspan=8 class='muted'>No votes yet. Share the link!</td></tr>";var ent=d.rows.filter(function(r){return r.team_size==="11-50"||r.team_size==="50+";}).length;document.getElementById("entcount").textContent=ent;
 })
 .catch(function(){document.getElementById("status").textContent="Network error or not logged in.";});
-</script><script src="/movebar.js"></script></body></html>
+</script></body></html>

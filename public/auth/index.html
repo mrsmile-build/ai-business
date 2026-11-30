@@ -127,7 +127,7 @@ if(window.location.search.includes("signup=true")){
   document.getElementById("signupBox").style.display="block";
 }
 </script>
-<script src="/movebar.js"></script><script>(function(){try{var cbs=document.querySelectorAll('input[type="checkbox"]');if(cbs.length){var c=cbs[0];if(localStorage.getItem("ab_terms_ok")==="1")c.checked=true;c.addEventListener("change",function(){if(c.checked)localStorage.setItem("ab_terms_ok","1");else localStorage.removeItem("ab_terms_ok");});c.style.width="22px";c.style.height="22px";}}catch(e){}})();</script><script src="/sb-keys.js"></script>
+<script>(function(){try{var cbs=document.querySelectorAll('input[type="checkbox"]');if(cbs.length){var c=cbs[0];if(localStorage.getItem("ab_terms_ok")==="1")c.checked=true;c.addEventListener("change",function(){if(c.checked)localStorage.setItem("ab_terms_ok","1");else localStorage.removeItem("ab_terms_ok");});c.style.width="22px";c.style.height="22px";}}catch(e){}})();</script><script src="/sb-keys.js"></script>
 <script>
 (function(){try{var c=new URLSearchParams(location.search).get('partner');if(c)localStorage.setItem('ab_partner',c);
 var code=localStorage.getItem('ab_partner');var tok=localStorage.getItem('token');if(!code||!tok)return;

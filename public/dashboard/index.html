@@ -187,7 +187,7 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.register('/sw.js').then(()=>console.log('SW registered'));
 }
 </script>
-<script src="/movebar.js"></script><script src="/sb-keys.js"></script>
+<script src="/sb-keys.js"></script>
 <script>
 (function(){try{var c=new URLSearchParams(location.search).get('partner');if(c)localStorage.setItem('ab_partner',c);
 var code=localStorage.getItem('ab_partner');var tok=localStorage.getItem('token');if(!code||!tok)return;
