@@ -94,3 +94,8 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 65. Preservation register (verified this week): auth, Paystack verify+webhook, digest+hours cron, lead finder, follow-up drafts, invoices, bookings, partners kit, pricing truth. Nothing may break when the Today screen lands.
 
 70. RULE: no whole-file rewrites of existing public pages. Inspect, then surgical edits. The 28 Nov landing rewrite lost SEO/FAQ/footer and had to be reverted.
+
+## DECISIONS (Nov 30)
+- Explee gaps (Competitor Watch, decision-maker links): NOT built. Backlog only.
+- Affiliate: keep 50% first + 20% recurring until first 10 paying customers; then 25% recurring capped at 36 months. No lifetime promises yet.
+- Auto-send: opt-in, OFF by default, official APIs only (WhatsApp Business API approved templates, email via SMTP/Resend, Telegram bot). NEVER personal WhatsApp or LinkedIn. Guardrails: per-channel revoke, quiet hours, rate limits, opt-out, audit log, kill switch, inbound-replies-only at first. Integrations via webhooks/Zapier before native OAuth.
