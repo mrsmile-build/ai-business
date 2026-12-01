@@ -1,5 +1,5 @@
 # AI Business
-> WhatsApp-first customer management and sales platform for growing businesses, born in Nigeria, built for the world.
+> The enquiry-keeping platform for businesses that sell by conversation — WhatsApp, email, LinkedIn, Instagram or calls. Born in Nigeria, built for the world.
 Key pages:
 - / : product home and pricing
 - /promo : AI promo-video generator (22+ voices, client's own photos and prices)
