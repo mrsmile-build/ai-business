@@ -47,4 +47,5 @@ function addRow(){var n=document.getElementById('niche').value.trim(),c=document
 function edit(i,k,v){var r=load();if(k==2)r[i].f=v;else r[i].t=v;save(r);}
 function del(i){var r=load();r.splice(i,1);save(r);draw();}
 draw();
-</script></body></html>
+</script><script>var u=new URLSearchParams(location.search);if(u.get("biz")){document.getElementById("biz").value=u.get("biz");document.getElementById("city").value=u.get("city")||"";q();}</script>
+</body></html>
