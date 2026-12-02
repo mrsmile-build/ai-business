@@ -107,3 +107,4 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Connect other apps: webhooks/Zapier first, native OAuth later
 - 2027 vision: everyday companion, memory, projects, execution — UNLOCKS AT 10 PAYING CUSTOMERS
 - Conversational setup (Ada pattern, NO mascot): collapse welcome tour + Getting Started + Growth Mission into ONE 3-question path ending in first saved lead + first draft. Gated at 3 paying customers.
+- Omnichannel inbox plugin: GATED. First slice = Gmail+Calendar official OAuth (opt-in) to detect replies. Then WhatsApp Business API, then Meta Graph. NEVER personal WhatsApp/LinkedIn DOM scraping. LinkedIn accepts/DMs not available officially.
