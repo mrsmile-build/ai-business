@@ -108,3 +108,6 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - 2027 vision: everyday companion, memory, projects, execution — UNLOCKS AT 10 PAYING CUSTOMERS
 - Conversational setup (Ada pattern, NO mascot): collapse welcome tour + Getting Started + Growth Mission into ONE 3-question path ending in first saved lead + first draft. Gated at 3 paying customers.
 - Omnichannel inbox plugin: GATED. First slice = Gmail+Calendar official OAuth (opt-in) to detect replies. Then WhatsApp Business API, then Meta Graph. NEVER personal WhatsApp/LinkedIn DOM scraping. LinkedIn accepts/DMs not available officially.
+- EVIDENCE (Dec 2, founder-as-user): Lead Finder LinkedIn button opens company PAGE not person; Page inbox rarely reaches founder. Mission niche repeats same niche weekly (no rotation). For Lagos agencies phone/WhatsApp > LinkedIn Page inbox.
+- FIX SHIPPED: owner-links.js adds "Find the owner" + "LinkedIn people" per lead card (reuses decision-makers page, zero API).
+- BACKLOG: Growth Mission niche rotation; Lead Finder owner-name enrichment v2 (needs endpoint).
