@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decision-Maker Finder & Market Watch — AI Business</title>
+<meta name="description" content="Find the person who actually runs any business, and map how crowded your market is. Free, no scraping, no account connections.">
+<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:20px 16px 60px;max-width:720px;margin:auto;line-height:1.6}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:19px;margin:34px 0 8px;color:#f8fafc}
+p{color:#94a3b8;font-size:14px}input,textarea{width:100%;background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;border-radius:9px;padding:11px;font-size:15px;margin:6px 0}
+.btn{display:inline-block;background:#2563eb;color:#fff;padding:10px 16px;border-radius:9px;text-decoration:none;font-size:14px;font-weight:600;margin:4px 6px 4px 0}
+.btn.g{background:#22c55e;color:#0b1220}.btn.o{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
+.card{background:#111c2e;border:1px solid #1e293b;border-radius:13px;padding:16px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}th,td{border:1px solid #1e293b;padding:8px;text-align:left}th{background:#0f172a}
+.small{font-size:12px;color:#64748b}</style></head><body>
+<h1>Find the person who runs it.</h1>
+<p>Type any business name. We build the exact searches that surface its owner or decision-maker — on LinkedIn, Google, Facebook and Instagram. No scraping, no account connections, nothing sent without you.</p>
+<div class="card">
+<input id="biz" placeholder="Business name, e.g. Mid Kollections">
+<input id="city" placeholder="City (optional), e.g. Lagos">
+<div id="links"></div>
+<textarea id="opener" rows="3" readonly></textarea>
+<button class="btn g" onclick="copyOpener()">Copy opener</button>
+</div>
+<h2>Market Watch — how crowded is your niche?</h2>
+<p>Run each row in <b>Lead Finder</b>, then record what you saw. Three searches tell you whether a niche is empty, healthy or saturated.</p>
+<div class="card">
+<input id="niche" placeholder="Niche, e.g. Instagram fashion sellers">
+<input id="ncity" placeholder="City, e.g. Lagos">
+<button class="btn" onclick="addRow()">Add to watch</button>
+<table><tr><th>Niche</th><th>City</th><th>Businesses found</th><th>Top competitor</th><th></th></tr><tbody id="rows"></tbody></table>
+<p class="small">Saved on this device only. Under 100 = room to win. Over 500 = differentiate or pick a sub-niche.</p>
+</div>
+<p class="small"><a href="/" style="color:#60a5fa">← AI Business</a> · nothing sends without you</p>
+<script>
+function q(){var b=document.getElementById('biz').value.trim(),c=document.getElementById('city').value.trim(),t=b+(c?' '+c:'');
+var e=encodeURIComponent;
+document.getElementById('links').innerHTML=t?
+'<a class="btn" target="_blank" href="https://www.linkedin.com/search/results/people/?keywords='+e(t+' owner')+'">Owner on LinkedIn</a>'+
+'<a class="btn o" target="_blank" href="https://www.google.com/search?q='+e('owner or founder of '+t)+'">Owner on Google</a>'+
+'<a class="btn o" target="_blank" href="https://www.facebook.com/search/pages/?q='+e(b)+'">Facebook page</a>'+
+'<a class="btn o" target="_blank" href="https://www.instagram.com/explore/search/keyword/?q='+e(b)+'">Instagram</a>':'<span class="small">Type a business name above.</span>';
+document.getElementById('opener').value=t?('Hi, I\'m reaching out to the person who runs '+b+'. We help businesses like yours keep track of enquiries and follow up so no sale goes quiet. Could I send you two short ideas for '+b+'?'):'';}
+document.getElementById('biz').oninput=q;document.getElementById('city').oninput=q;q();
+function copyOpener(){var o=document.getElementById('opener');o.removeAttribute('readonly');o.select();document.execCommand('copy');o.setAttribute('readonly','');}
+function load(){try{return JSON.parse(localStorage.getItem('aib_watch')||'[]')}catch(e){return[]}}
+function save(r){localStorage.setItem('aib_watch',JSON.stringify(r))}
+function draw(){var r=load();document.getElementById('rows').innerHTML=r.map(function(x,i){return '<tr><td>'+x.n+'</td><td>'+x.c+'</td><td contenteditable onblur="edit('+i+',2,this.innerText)">'+(x.f||'')+'</td><td contenteditable onblur="edit('+i+',3,this.innerText)">'+(x.t||'')+'</td><td><button class="btn o" onclick="del('+i+')">×</button></td></tr>'}).join('');}
+function addRow(){var n=document.getElementById('niche').value.trim(),c=document.getElementById('ncity').value.trim();if(!n)return;var r=load();r.push({n:n,c:c,f:'',t:''});save(r);draw();document.getElementById('niche').value='';}
+function edit(i,k,v){var r=load();if(k==2)r[i].f=v;else r[i].t=v;save(r);}
+function del(i){var r=load();r.splice(i,1);save(r);draw();}
+draw();
+</script></body></html>
