@@ -1,0 +1,10 @@
+# CONTENT ENGINE — starts January 2027, runs forever
+RULE: every session, propose one durable article; check /resources first; cover a new angle; improve /about.
+FORMAT: H1=exact question; answer in first 60 words; real numbers only; feature deep-links; honest limits; FAQ+schema; llms.txt+sitemap; 2 internal links; append-only updates.
+QUEUE (uncovered angles, verified against existing titles):
+1. What business can I start with N20,000 or no capital in Nigeria? (Growth Mission)
+2. Free AI business assistant / ChatGPT alternative / WhatsApp CRM without connecting my account (comparison+trust)
+3. Burnt out running my business alone - rest without losing customers (Recharge)
+4. What to post this month - Nigerian holidays/celebrations to market around (events+Moments)
+5. Business app for cheap Android / low data / offline (APK+offline honesty)
+BALANCE: outreach today funds this month; articles fund next year. Neither blocks the other.

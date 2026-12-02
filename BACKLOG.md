@@ -111,3 +111,4 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - EVIDENCE (Dec 2, founder-as-user): Lead Finder LinkedIn button opens company PAGE not person; Page inbox rarely reaches founder. Mission niche repeats same niche weekly (no rotation). For Lagos agencies phone/WhatsApp > LinkedIn Page inbox.
 - FIX SHIPPED: owner-links.js adds "Find the owner" + "LinkedIn people" per lead card (reuses decision-makers page, zero API).
 - BACKLOG: Growth Mission niche rotation; Lead Finder owner-name enrichment v2 (needs endpoint).
+- CONTENT ENGINE (Jan 2027, forever): see CONTENT_PLAN.md. Standing rule: propose one article per session, check existing first, improve /about.
