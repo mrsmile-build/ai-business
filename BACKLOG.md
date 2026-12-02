@@ -99,3 +99,10 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Explee gaps (Competitor Watch, decision-maker links): NOT built. Backlog only.
 - Affiliate: keep 50% first + 20% recurring until first 10 paying customers; then 25% recurring capped at 36 months. No lifetime promises yet.
 - Auto-send: opt-in, OFF by default, official APIs only (WhatsApp Business API approved templates, email via SMTP/Resend, Telegram bot). NEVER personal WhatsApp or LinkedIn. Guardrails: per-channel revoke, quiet hours, rate limits, opt-out, audit log, kill switch, inbound-replies-only at first. Integrations via webhooks/Zapier before native OAuth.
+
+## FEATURE REQUESTS (logged Dec 2, gated at 3 paying customers)
+- Competitor Watch: map how crowded a niche is from Lead Finder results (market verdict line on lead cards)
+- Decision-maker links per lead: inject LinkedIn/Google owner searches into Lead Finder result cards
+- Auto-send opt-in: WhatsApp Business API only, email via SMTP/Resend, never personal WhatsApp/LinkedIn
+- Connect other apps: webhooks/Zapier first, native OAuth later
+- 2027 vision: everyday companion, memory, projects, execution — UNLOCKS AT 10 PAYING CUSTOMERS
