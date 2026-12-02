@@ -6,3 +6,4 @@ backup_current_ai_business/
 .env
 *.bak.*
 *.backup.*
+.backup-movebar/
