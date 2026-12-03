@@ -17,3 +17,4 @@ Questions:
 Signals so far (from data, not interviews): 4 returners are practitioners (Precious, Boubacary, innocent.leadgen, Oche), not service-shop owners. Test both groups; let the "that's me" count decide.
 - Precious (Dec 3): morning email = useful reminder for quiet customers; no issues volunteered (polite praise). MISSING SIGNAL: did she SEND a draft? outcome? dissent? Follow-up sent asking exactly that.
 - Precious public LinkedIn post (3 wks old, noticed Dec 3): unsolicited social proof; praised tester experience. Action: comment + repost with credit. Evidence ask stays in DM.
+- Dec 3: third-party "Bearilly creator monetization" comment on Precious's post = cold recruitment / possible email-harvest. Action: protective DM + offer transparent partner program. Testers are now targets; protect them.
