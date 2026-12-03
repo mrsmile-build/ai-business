@@ -9,3 +9,4 @@ QUEUE (uncovered angles, verified against existing titles):
 5. Business app for cheap Android / low data / offline (APK+offline honesty)
 BALANCE: outreach today funds this month; articles fund next year. Neither blocks the other.
 6. "What your form-to-email Zap doesn't do: the day-4 silence leak" - Zapier/automation vs customer memory comparison. Uncovered angle.
+8. "The four questions a good tester asks - and how to ask them about your own product" (usability vs functionality; from Precious's post). Uncovered angle.
