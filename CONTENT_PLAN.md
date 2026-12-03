@@ -8,3 +8,4 @@ QUEUE (uncovered angles, verified against existing titles):
 4. What to post this month - Nigerian holidays/celebrations to market around (events+Moments)
 5. Business app for cheap Android / low data / offline (APK+offline honesty)
 BALANCE: outreach today funds this month; articles fund next year. Neither blocks the other.
+6. "What your form-to-email Zap doesn't do: the day-4 silence leak" - Zapier/automation vs customer memory comparison. Uncovered angle.

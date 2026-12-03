@@ -112,3 +112,6 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - FIX SHIPPED: owner-links.js adds "Find the owner" + "LinkedIn people" per lead card (reuses decision-makers page, zero API).
 - BACKLOG: Growth Mission niche rotation; Lead Finder owner-name enrichment v2 (needs endpoint).
 - CONTENT ENGINE (Jan 2027, forever): see CONTENT_PLAN.md. Standing rule: propose one article per session, check existing first, improve /about.
+- EVIDENCE (Dec 3, Moses Okoroafor / 247AIWorkforce Zapier post): inbound budget/urgency tiering + auto-extract intent/budget = real gaps. Follow-up-after-first-touch ALREADY SHIPPED - do not rebuild.
+- BACKLOG: inbound enquiry routing + auto-organisation; webhook intake so external Zaps push leads (partner integration).
+- RELATIONSHIP: Moses = partner/services lead. Comment, then DM after reply.
