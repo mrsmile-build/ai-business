@@ -11,3 +11,4 @@ BALANCE: outreach today funds this month; articles fund next year. Neither block
 6. "What your form-to-email Zap doesn't do: the day-4 silence leak" - Zapier/automation vs customer memory comparison. Uncovered angle.
 8. "The four questions a good tester asks - and how to ask them about your own product" (usability vs functionality; from Precious's post). Uncovered angle.
 9. "How to verify a brand partnership or creator monetization offer before you share your email" - trust/safety guide, uncovered angle.
+9. DONE Dec 4: verify-partnership article live with full SEO stack.
