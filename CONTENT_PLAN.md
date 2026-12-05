@@ -15,3 +15,4 @@ BALANCE: outreach today funds this month; articles fund next year. Neither block
 10. "10 AI skills you can run at night (10 hrs/week, keep your day job)" - Night Test frame + map each skill to existing ai-business features.
 11. "Programming on a phone / no laptop: Termux+GitHub+Supabase+Firebase+Render for broke devs" - pillar for future Selar book; chapters as articles first.
 12. "Stories from tech, outreach and sales" - serialize as articles; compile book later.
+13. "What is an agentic AI, and why should yours ask permission?" - supervised-agent positioning; Eric Schmidt hook; honest limits.

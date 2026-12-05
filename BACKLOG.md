@@ -118,3 +118,6 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Night Shift mission preset (finite, named days, finish line) - gated at 3 paying.
 - Selar pillar-article engine: top 1-2 books by demand first, not 17.
 - Book-from-articles pipeline: chapters as articles -> compile to Selar.
+- COMPETITOR: porchvine.ai (warm LinkedIn leads every morning) - direct rival to morning brief + Lead Finder. Watch.
+- Growth Mission LinkedIn preset: comment -> 2-3d -> connect -> 1-2d -> warm DM (validated by porchvine founder).
+- Positioning: "supervised agent / agent with a human seatbelt" for the silence problem.
