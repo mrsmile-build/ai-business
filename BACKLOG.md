@@ -115,3 +115,6 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - EVIDENCE (Dec 3, Moses Okoroafor / 247AIWorkforce Zapier post): inbound budget/urgency tiering + auto-extract intent/budget = real gaps. Follow-up-after-first-touch ALREADY SHIPPED - do not rebuild.
 - BACKLOG: inbound enquiry routing + auto-organisation; webhook intake so external Zaps push leads (partner integration).
 - RELATIONSHIP: Moses = partner/services lead. Comment, then DM after reply.
+- Night Shift mission preset (finite, named days, finish line) - gated at 3 paying.
+- Selar pillar-article engine: top 1-2 books by demand first, not 17.
+- Book-from-articles pipeline: chapters as articles -> compile to Selar.

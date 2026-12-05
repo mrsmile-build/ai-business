@@ -12,3 +12,6 @@ BALANCE: outreach today funds this month; articles fund next year. Neither block
 8. "The four questions a good tester asks - and how to ask them about your own product" (usability vs functionality; from Precious's post). Uncovered angle.
 9. "How to verify a brand partnership or creator monetization offer before you share your email" - trust/safety guide, uncovered angle.
 9. DONE Dec 4: verify-partnership article live with full SEO stack.
+10. "10 AI skills you can run at night (10 hrs/week, keep your day job)" - Night Test frame + map each skill to existing ai-business features.
+11. "Programming on a phone / no laptop: Termux+GitHub+Supabase+Firebase+Render for broke devs" - pillar for future Selar book; chapters as articles first.
+12. "Stories from tech, outreach and sales" - serialize as articles; compile book later.
