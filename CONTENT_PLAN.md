@@ -17,3 +17,4 @@ BALANCE: outreach today funds this month; articles fund next year. Neither block
 12. "Stories from tech, outreach and sales" - serialize as articles; compile book later.
 13. "What is an agentic AI, and why should yours ask permission?" - supervised-agent positioning; Eric Schmidt hook; honest limits.
 10. DONE Dec 5: night-skills article live with full SEO stack.
+13. DONE Dec 5: agentic-AI/permission article live with full SEO stack.

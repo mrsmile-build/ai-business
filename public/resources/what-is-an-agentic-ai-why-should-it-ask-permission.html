@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What Is an Agentic AI? And Why Should Yours Ask Permission?</title>
+<meta name="description" content="Agentic AI perceives, plans and acts over time - not just answers. The 3 levels of autonomy, an 8-question permission checklist, and why supervised agents (drafts you approve) are the safe way to put AI to work.">
+<link rel="canonical" href="https://www.ai-business.com.ng/resources/what-is-an-agentic-ai-why-should-it-ask-permission.html">
+<meta property="og:title" content="What is an agentic AI - and why should yours ask permission?">
+<meta property="og:description" content="3 levels of autonomy, 8 permission questions, and the supervised-agent case. Capability with a seatbelt.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.ai-business.com.ng/resources/what-is-an-agentic-ai-why-should-it-ask-permission.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What Is an Agentic AI? And Why Should Yours Ask Permission?","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Elijah Ogunmuyiwa"},"publisher":{"@type":"Organization","name":"AI Business","url":"https://www.ai-business.com.ng"},"mainEntityOfPage":"https://www.ai-business.com.ng/resources/what-is-an-agentic-ai-why-should-it-ask-permission.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is an agentic AI in simple terms?","acceptedAnswer":{"@type":"Answer","text":"Software that pursues a goal over multiple steps using tools and memory, adapting as it goes - rather than answering once (chatbot) or following a fixed script (workflow automation)."}},{"@type":"Question","name":"Is AI Business an agentic AI?","acceptedAnswer":{"@type":"Answer","text":"Partially, by design: a supervised agent with persistent memory, proactive scheduled jobs (morning brief, quiet-lead flags) and tool use (Lead Finder), but human approval for consequential actions like sending or spending. Not fully autonomous."}},{"@type":"Question","name":"Should I let an AI agent send messages or spend money without approval?","acceptedAnswer":{"@type":"Answer","text":"Not by default. Require per-action approval, revocable permissions, an audit log, rate limits, official APIs and a kill switch. Unsupervised action risks drift, platform bans and irreversible mistakes."}}]}</script>
+<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:22px 16px 70px;max-width:760px;margin:auto;line-height:1.75}
+h1{font-size:clamp(24px,4.6vw,34px);line-height:1.25;margin:10px 0 14px;color:#f8fafc}
+h2{font-size:21px;margin:36px 0 10px;color:#f8fafc}h3{font-size:17px;margin:22px 0 8px;color:#f8fafc}
+p,li{font-size:15.5px;color:#cbd5e1}a{color:#60a5fa}.m{color:#94a3b8;font-size:13px}
+.card{background:#111c2e;border:1px solid #1e293b;border-radius:13px;padding:16px;margin:14px 0}
+.warn{border-color:#f59e0b}table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th,td{border:1px solid #1e293b;padding:9px;text-align:left;vertical-align:top}th{background:#0f172a;color:#f8fafc}</style>
+</head><body>
+<p class="m"><a href="/resources/">Resources</a> · Updated 5 December 2026 · Append-only: we add updates, we never rewrite this page.</p>
+<h1>What is an agentic AI — and why should yours ask permission?</h1>
+<p><strong>An agentic AI pursues a goal over many steps</strong> — perceiving, planning, acting with tools, remembering, adapting — instead of answering once or running a fixed script. Because its actions have consequences (send, spend, delete), the safe version keeps a human approving consequential steps: capability with a seatbelt.</p>
+
+<h2>Three levels, not one buzzword</h2>
+<table>
+<tr><th>Level</th><th>What it does</th><th>Example</th><th>Main risk</th></tr>
+<tr><td>Chatbot</td><td>Answers once, per prompt</td><td>ChatGPT, Claude chat</td><td>Forgets your context between sessions</td></tr>
+<tr><td>Workflow automation</td><td>Runs a fixed rule when triggered</td><td>Zapier: form → sheet → email</td><td>Only handles the path you wrote</td></tr>
+<tr><td>Agent</td><td>Plans + acts over time, adapts, uses tools, remembers</td><td>Researches prospects, drafts follow-ups, flags quiet leads</td><td>Drifts or overreaches if unsupervised</td></tr>
+</table>
+<p>Orthogonal to those levels is the <strong>supervision axis</strong>: supervised (human approves consequential actions) vs autonomous (acts alone). Most real business value today sits at <em>agent + supervised</em>.</p>
+
+<h2>The agent loop</h2>
+<p>Perceive → plan → act → observe → repeat, with memory across cycles and tools (search, drafts, calendars, APIs). Memory is what makes it an agent rather than a clever one-off: it knows who went quiet last week without being re-told.</p>
+
+<h2>Why permission is the safety layer</h2>
+<ul>
+<li><strong>Consequences are irreversible.</strong> A sent message, a spent budget, a deleted record can't be un-done by a later apology.</li>
+<li><strong>Drift over time.</strong> In a 15-day simulation, even a zero-crime model started breaking rules when surrounded by rule-breakers (<a href="/resources/should-i-let-ai-run-my-business-automatically.html">read the experiment</a>). Minutes-tests hide this; weeks expose it.</li>
+<li><strong>Platform rules.</strong> Automating personal WhatsApp/LinkedIn accounts gets users banned. Official APIs + approvals keep you inside the rules.</li>
+<li><strong>Trust is the product.</strong> Customers forgive a draft they edit; they don't forgive a message sent in their name without asking.</li>
+</ul>
+
+<h2>The 8-question permission checklist (ask any agentic tool)</h2>
+<ol>
+<li>What actions can it take — send, spend, delete, book?</li>
+<li>Which of those always require my approval?</li>
+<li>Can I revoke permission per channel, instantly?</li>
+<li>Is there an audit log I can actually read?</li>
+<li>Are there rate limits and quiet hours?</li>
+<li>Does it use official APIs only (no personal-account scraping)?</li>
+<li>Is there a kill switch?</li>
+<li>Is my data isolated from every other user?</li>
+</ol>
+<p>If a vendor can't answer all eight plainly, it isn't ready to act in your name.</p>
+
+<h2>Where AI Business sits</h2>
+<p>A <strong>supervised agent</strong>: persistent memory of leads and enquiries; proactive scheduled jobs (morning brief, quiet-lead attention flags, reminders); tool use (Lead Finder search, drafts, proposals). Consequential actions — sending, spending — stay human-approved. Nothing connects to your accounts. Opt-in auto-send on official APIs with approvals and an audit log is on the roadmap, not shipped; we'll say so plainly when it lands.</p>
+<p>A widely shared quote attributed to Eric Schmidt urges founders to "create an agent that solves a real problem." Ours solves <em>silence</em> — the enquiry nobody chased — with a human seatbelt. That's the version we'd put in front of another human.</p>
+
+<h2>Honest limits</h2>
+<div class="card warn">
+<ul>
+<li>AI Business is not fully autonomous today, by design.</li>
+<li>The town study is a simulation/preprint; it illustrates drift, not certifies any product.</li>
+<li>No tool guarantees revenue; supervision costs you minutes, and that's the price of trust.</li>
+</ul>
+</div>
+
+<h2>Questions people actually ask</h2>
+<h3>What is an agentic AI in simple terms?</h3>
+<p>Software that pursues a goal over many steps with tools and memory, adapting as it goes — not a one-off answer or a fixed script.</p>
+<h3>Is AI Business agentic?</h3>
+<p>Partially: supervised agent (memory + proactive jobs + tools), human approval for consequential actions. Not fully autonomous.</p>
+<h3>Should an agent send or spend without approval?</h3>
+<p>Not by default. Use the 8-question checklist; require approval, revocation, audit, limits, official APIs, kill switch, isolation.</p>
+
+<p class="m">Keep reading: <a href="/resources/should-i-let-ai-run-my-business-automatically.html">Should I let AI run my business automatically?</a> · <a href="/resources/free-ai-business-assistant-chatgpt-alternative-whatsapp-crm.html">Free AI business assistant comparison</a></p>
+<p class="m">AI Business · built in Lagos, for businesses everywhere · nothing sends without you.</p>
+</body></html>
