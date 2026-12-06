@@ -122,3 +122,4 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Growth Mission LinkedIn preset: comment -> 2-3d -> connect -> 1-2d -> warm DM (validated by porchvine founder).
 - Positioning: "supervised agent / agent with a human seatbelt" for the silence problem.
 - GLOBAL DISCOVERY PROJECT (gated, free-first): Phase1 consistency+schema+og (now); Phase2 evidence (5-10 case studies from real users) THEN free directories (SaaSHub/AlternativeTo/ProductHunt); Phase3 honest comparisons (vs HubSpot/Zoho/Bitrix24 = angles 14-16); Phase4 monthly AI-visibility prompt tests logged. No paid directories before evidence. No fake reviews.
+- Phase 1 DONE Dec 5: consistency wording, about og:image, SoftwareApplication schema, robots/sitemap verified, branded 1200x630 og-cover (94f8b2f). Phase 2 gated on real case studies.
