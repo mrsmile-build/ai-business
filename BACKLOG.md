@@ -121,3 +121,4 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - COMPETITOR: porchvine.ai (warm LinkedIn leads every morning) - direct rival to morning brief + Lead Finder. Watch.
 - Growth Mission LinkedIn preset: comment -> 2-3d -> connect -> 1-2d -> warm DM (validated by porchvine founder).
 - Positioning: "supervised agent / agent with a human seatbelt" for the silence problem.
+- GLOBAL DISCOVERY PROJECT (gated, free-first): Phase1 consistency+schema+og (now); Phase2 evidence (5-10 case studies from real users) THEN free directories (SaaSHub/AlternativeTo/ProductHunt); Phase3 honest comparisons (vs HubSpot/Zoho/Bitrix24 = angles 14-16); Phase4 monthly AI-visibility prompt tests logged. No paid directories before evidence. No fake reviews.
