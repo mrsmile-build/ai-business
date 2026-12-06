@@ -19,3 +19,4 @@ BALANCE: outreach today funds this month; articles fund next year. Neither block
 10. DONE Dec 5: night-skills article live with full SEO stack.
 13. DONE Dec 5: agentic-AI/permission article live with full SEO stack.
 TARGET QUERIES (narrow, winnable): 14 CRM-that-doesnt-connect-WhatsApp; 15 free-CRM-Nigeria; 16 AI-follow-up-for-WhatsApp-sellers; 17 CRM-for-manual-sellers; 18 low-data-Android-offline. Covered: 7,13 (agentic), 10 (night), 9 (verify). Monthly AI prompt-test log across 4 engines.
+14. DONE Dec 5: no-connection-WhatsApp CRM article live with full SEO stack.
