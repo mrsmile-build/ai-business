@@ -127,3 +127,4 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - WOW #1: notebook-photo -> customer list + drafted follow-ups. MANUAL test with 10 people first; build minimal only after 2+ pay/tell signals.
 - AMBASSADORS: 20 trusted teachers/owners, free Pro + 60s demo.
 - Reliability blockers (welcome email, payment upgrade) fixed BEFORE wow demo.
+- Auto demo-video builder (tell it the video -> it lists needed assets -> generates from script): GATED; reuse existing Promo Video engine later.
