@@ -123,3 +123,7 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Positioning: "supervised agent / agent with a human seatbelt" for the silence problem.
 - GLOBAL DISCOVERY PROJECT (gated, free-first): Phase1 consistency+schema+og (now); Phase2 evidence (5-10 case studies from real users) THEN free directories (SaaSHub/AlternativeTo/ProductHunt); Phase3 honest comparisons (vs HubSpot/Zoho/Bitrix24 = angles 14-16); Phase4 monthly AI-visibility prompt tests logged. No paid directories before evidence. No fake reviews.
 - Phase 1 DONE Dec 5: consistency wording, about og:image, SoftwareApplication schema, robots/sitemap verified, branded 1200x630 og-cover (94f8b2f). Phase 2 gated on real case studies.
+- NORTH STAR (option C): assistant + workspace; memory spine; orchestrate models; six experiences (time-saver, task-saver, hustle-friend, money-helper, future-builder, company-builder) = ROADMAP, gated.
+- WOW #1: notebook-photo -> customer list + drafted follow-ups. MANUAL test with 10 people first; build minimal only after 2+ pay/tell signals.
+- AMBASSADORS: 20 trusted teachers/owners, free Pro + 60s demo.
+- Reliability blockers (welcome email, payment upgrade) fixed BEFORE wow demo.
