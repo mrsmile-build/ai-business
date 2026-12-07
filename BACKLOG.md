@@ -128,3 +128,5 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - AMBASSADORS: 20 trusted teachers/owners, free Pro + 60s demo.
 - Reliability blockers (welcome email, payment upgrade) fixed BEFORE wow demo.
 - Auto demo-video builder (tell it the video -> it lists needed assets -> generates from script): GATED; reuse existing Promo Video engine later.
+- PARK (keep code, stop investing, hide from nav later): promo video, world celebrations, receptionist auto-answer, moments, six-experiences breadth.
+- PROOF LOOP live: /proof.html + recovered-revenue + controllable memory. Next: wire nav link + recovered tile on dashboard; review prompt at moment of recovery.
