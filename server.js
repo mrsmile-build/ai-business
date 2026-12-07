@@ -5306,6 +5306,43 @@ app.post("/api/paystack/webhook", async (req,res)=>{
   }catch(e){ console.log("webhook error:", e.message); res.sendStatus(200); }
 });
 
+
+/* ---- PROOF LOOP: recovered revenue + controllable memory ---- */
+app.post("/api/leads/:id/recovered", authMiddleware, async (req,res)=>{
+  try{
+    const amt=Number(req.body&&req.body.amount)||0;
+    if(amt<=0) return res.status(400).json({success:false,error:"amount>0 required"});
+    const {error}=await supabase.from("leads").update({recovered_amount:amt,recovered_at:new Date().toISOString()}).eq("id",req.params.id).eq("user_id",req.user.id);
+    if(error) return res.status(500).json({success:false,error:error.message});
+    trackEvent(req.user.id,"revenue_recovered",{amount:amt});
+    res.json({success:true,amount:amt});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.get("/api/recovered-summary", authMiddleware, async (req,res)=>{
+  try{
+    const {data}=await supabase.from("leads").select("recovered_amount,recovered_at").eq("user_id",req.user.id);
+    const now=new Date(); const start=new Date(now.getFullYear(),now.getMonth(),1).toISOString();
+    let total=0,count=0;
+    (data||[]).forEach(r=>{ if(r.recovered_at&&r.recovered_at>=start){ total+=Number(r.recovered_amount)||0; count++; } });
+    res.json({success:true,month_total:total,month_count:count});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.get("/api/my-memory", authMiddleware, async (req,res)=>{
+  try{
+    const {data:leads}=await supabase.from("leads").select("id,name,phone,notes,created_at").eq("user_id",req.user.id).order("created_at",{ascending:false});
+    const f=await supabase.from("files").select("id",{count:"exact",head:true}).eq("user_id",req.user.id);
+    const pr=await supabase.from("proposals").select("id",{count:"exact",head:true}).eq("user_id",req.user.id);
+    res.json({success:true,leads:leads||[],files_count:f.count||0,proposals_count:pr.count||0});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.delete("/api/my-memory/lead/:id", authMiddleware, async (req,res)=>{
+  try{
+    const {error}=await supabase.from("leads").delete().eq("id",req.params.id).eq("user_id",req.user.id);
+    if(error) return res.status(500).json({success:false,error:error.message});
+    res.json({success:true});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
