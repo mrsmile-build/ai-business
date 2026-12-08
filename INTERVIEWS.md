@@ -18,3 +18,5 @@ Signals so far (from data, not interviews): 4 returners are practitioners (Preci
 - Precious (Dec 3): morning email = useful reminder for quiet customers; no issues volunteered (polite praise). MISSING SIGNAL: did she SEND a draft? outcome? dissent? Follow-up sent asking exactly that.
 - Precious public LinkedIn post (3 wks old, noticed Dec 3): unsolicited social proof; praised tester experience. Action: comment + repost with credit. Evidence ask stays in DM.
 - Dec 3: third-party "Bearilly creator monetization" comment on Precious's post = cold recruitment / possible email-harvest. Action: protective DM + offer transparent partner program. Testers are now targets; protect them.
+- Precious (Dec 6): ACTIVATION GAP - finds morning email useful but has sent ZERO follow-ups. Value only realizes on send. Action: co-draft ONE message, she sends, log outcome. Barrier unknown (time/wording/who).
+- Pamela Yagazie (automation specialist, ClickUp/n8n/Airtable/Notion/Zapier): partner/reviewer lead; asked where SMBs lose hours + memory-layer-over-tools question.
