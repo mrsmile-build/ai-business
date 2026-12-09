@@ -130,3 +130,4 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Auto demo-video builder (tell it the video -> it lists needed assets -> generates from script): GATED; reuse existing Promo Video engine later.
 - PARK (keep code, stop investing, hide from nav later): promo video, world celebrations, receptionist auto-answer, moments, six-experiences breadth.
 - PROOF LOOP live: /proof.html + recovered-revenue + controllable memory. Next: wire nav link + recovered tile on dashboard; review prompt at moment of recovery.
+- Fit-score v2 (Cynthia, SDR review): scoring must consider the USER'S offer/service, not only industry/location/web presence. Evidence-backed; build after 3-paying gate or as part of proof-loop polish.

@@ -26,3 +26,5 @@ Signals so far (from data, not interviews): 4 returners are practitioners (Preci
 - Ayobami (brand/IT): will revert; sent single trust question.
 - Mercy (AI automation): asked app/Play Store; answered honestly (direct APK + checksum, web now); asked trust-boundary read + affiliate.
 - RULE: every outreach ends with ONE concrete 2-minute ask. Vague asks get "what do you want me to do?"
+- Cynthia review: Lead Finder useful for prioritising; fit relevance depends on inputs; drafts must be natural + human-adjusted (validates our design). Offer-aware scoring insight logged.
+- Mercy: will explore + feedback (pending). Favour: on project, will revert (pending); asked whether her video clients lose generated enquiries.
