@@ -21,3 +21,8 @@ Signals so far (from data, not interviews): 4 returners are practitioners (Preci
 - Precious (Dec 6): ACTIVATION GAP - finds morning email useful but has sent ZERO follow-ups. Value only realizes on send. Action: co-draft ONE message, she sends, log outcome. Barrier unknown (time/wording/who).
 - Pamela Yagazie (automation specialist, ClickUp/n8n/Airtable/Notion/Zapier): partner/reviewer lead; asked where SMBs lose hours + memory-layer-over-tools question.
 - Dr. Grace Kaajir (digital marketer, 20+ brands/5 countries): Thu 5pm WRITTEN session (no voice call). Pre-send: url + LeadFinder/draft/proof tour + Earn With Us. Asks: blunt feedback, 2 intros, affiliate. If she pitches paid ads: organic-first, partner-led now.
+- Cynthia (SDR): asked "what do you want me to do?" = our ask was vague. Sent concrete 2-min task (Lead Finder fit scores + would-you-send draft).
+- Patience (CRM/VA): confirmed follow-up-system pain; sent one-lead test + affiliate.
+- Ayobami (brand/IT): will revert; sent single trust question.
+- Mercy (AI automation): asked app/Play Store; answered honestly (direct APK + checksum, web now); asked trust-boundary read + affiliate.
+- RULE: every outreach ends with ONE concrete 2-minute ask. Vague asks get "what do you want me to do?"
