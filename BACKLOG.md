@@ -131,3 +131,5 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - PARK (keep code, stop investing, hide from nav later): promo video, world celebrations, receptionist auto-answer, moments, six-experiences breadth.
 - PROOF LOOP live: /proof.html + recovered-revenue + controllable memory. Next: wire nav link + recovered tile on dashboard; review prompt at moment of recovery.
 - Fit-score v2 (Cynthia, SDR review): scoring must consider the USER'S offer/service, not only industry/location/web presence. Evidence-backed; build after 3-paying gate or as part of proof-loop polish.
+- Done-for-you visibility service = premium upsell tier later (not separate company). Validate after 3 paying.
+- Research (later): which visibility service outsources most / recurring demand / sellable without references / deliverable internationally; agency & freelancer packages/pricing.

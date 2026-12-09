@@ -1,0 +1,9 @@
+# Support engines -> main features (one product, no separate agency)
+Principle: engines are invisible; features stay simple; human approval for external actions; services = later premium upsell, NOT a second company.
+1 Visibility engine -> Health Check / Visibility Check / Strength Score (GBP, NAP, directories, reviews). Human applies fixes.
+2 Opportunity engine -> Lead Finder offer-aware fit v2 + Decision-Maker Finder. Inputs: user offer + niche + location.
+3 Content engine -> Moments / proposals / follow-up drafts (brand voice). Human approves.
+4 Enquiry intelligence -> Follow-Up Assistant / quiet flags / proof loop. Human sends.
+5 Execution layer -> approved integrations only; human logs in for Google/Meta; audit log.
+Phases: 1 audit depth; 2 offer-aware scoring; 3 content; 4 improvement workflows; 5 approved integrations; 6 monitoring/reporting.
+Service business: done-for-you = premium upsell tier AFTER 3 paying + retention. Not now.
