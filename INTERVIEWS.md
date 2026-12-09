@@ -20,3 +20,4 @@ Signals so far (from data, not interviews): 4 returners are practitioners (Preci
 - Dec 3: third-party "Bearilly creator monetization" comment on Precious's post = cold recruitment / possible email-harvest. Action: protective DM + offer transparent partner program. Testers are now targets; protect them.
 - Precious (Dec 6): ACTIVATION GAP - finds morning email useful but has sent ZERO follow-ups. Value only realizes on send. Action: co-draft ONE message, she sends, log outcome. Barrier unknown (time/wording/who).
 - Pamela Yagazie (automation specialist, ClickUp/n8n/Airtable/Notion/Zapier): partner/reviewer lead; asked where SMBs lose hours + memory-layer-over-tools question.
+- Dr. Grace Kaajir (digital marketer, 20+ brands/5 countries): Thu 5pm WRITTEN session (no voice call). Pre-send: url + LeadFinder/draft/proof tour + Earn With Us. Asks: blunt feedback, 2 intros, affiliate. If she pitches paid ads: organic-first, partner-led now.
