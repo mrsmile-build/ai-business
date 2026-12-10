@@ -7,3 +7,4 @@ Principle: engines are invisible; features stay simple; human approval for exter
 5 Execution layer -> approved integrations only; human logs in for Google/Meta; audit log.
 Phases: 1 audit depth; 2 offer-aware scoring; 3 content; 4 improvement workflows; 5 approved integrations; 6 monitoring/reporting.
 Service business: done-for-you = premium upsell tier AFTER 3 paying + retention. Not now.
+SERVICE (bounded, now): solo freelance local-visibility service under personal name / "AI Business Services" tier. NO new company, NO spend, capped hrs/week. Every client -> case study + review + optional subscription; delivered THROUGH AI Business so engines improve. First offer: Local Visibility Fix (free 5-point check lead magnet).
