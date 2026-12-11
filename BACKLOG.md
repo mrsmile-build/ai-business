@@ -133,3 +133,4 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Fit-score v2 (Cynthia, SDR review): scoring must consider the USER'S offer/service, not only industry/location/web presence. Evidence-backed; build after 3-paying gate or as part of proof-loop polish.
 - Done-for-you visibility service = premium upsell tier later (not separate company). Validate after 3 paying.
 - Research (later): which visibility service outsources most / recurring demand / sellable without references / deliverable internationally; agency & freelancer packages/pricing.
+- Durability: append-only lead history/audit; capture-once prefill (lead->proposal->invoice->booking); weekly digest email; service-job routing rules (quote/inspection/escalate).

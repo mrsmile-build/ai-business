@@ -6,6 +6,7 @@
 <p>What AI Business has recovered for you, and exactly what it remembers. You control both.</p>
 <div class="tile"><p style="margin:0;color:#94a3b8">Recovered this month</p><div class="big" id="total">₦0</div><p id="count" style="margin:4px 0 0">0 customers won back</p></div>
 <div class="tile"><p style="margin:0 0 8px;color:#94a3b8">What we remember (edit or delete anytime)</p><div id="mem">Loading...</div></div>
+<div class="tile"><button id="export_btn" style="padding:8px 14px;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;font-size:12px;cursor:pointer">Export my ledger (JSON)</button><p style="font-size:11px;color:#64748b;margin:6px 0 0">Your data is yours: leave anytime, take everything.</p></div>
 <div class="tile"><p style="margin:0">When a number above is real, tell one person. <a id="share" href="#" target="_blank">Share on LinkedIn</a> - that's how others find us.</p></div>
 <p><a href="/dashboard">Back to dashboard</a></p>
 <script>
@@ -24,7 +25,9 @@ else{
    el.innerHTML=h||'Nothing stored yet.';
  });
 }
+function exp(){ fetch('/api/my-memory/export',{headers:H}).then(r=>r.json()).then(d=>{ var b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='ai-business-ledger.json'; a.click(); }); }
 function rec(id){ var a=prompt('How much did this customer pay you (₦)?'); if(!a)return; fetch('/api/leads/'+id+'/recovered',{method:'POST',headers:H,body:JSON.stringify({amount:Number(a)})}).then(r=>r.json()).then(d=>{ if(d.success){ var msg='AI Business just helped me win back a customer worth ₦'+a+'. It remembers the quiet ones so I don\'t have to. Free: https://www.ai-business.com.ng'; try{navigator.clipboard.writeText(msg);}catch(e){} if(confirm('Win recorded! Share it? (caption copied to clipboard)')) window.open('https://www.linkedin.com/feed/','_blank'); location.reload(); } else alert(d.error||'failed'); }); }
 function del(id){ if(!confirm('Delete this lead from memory?'))return; fetch('/api/my-memory/lead/'+id,{method:'DELETE',headers:H}).then(r=>r.json()).then(d=>{ if(d.success)location.reload(); else alert(d.error||'failed'); }); }
+document.getElementById('export_btn').onclick=exp;
 </script>
 </body></html>

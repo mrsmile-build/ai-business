@@ -38,3 +38,4 @@ Full index: /resources  |  Sitemap: /sitemap.xml
 - [What is an agentic AI and why should it ask permission](https://www.ai-business.com.ng/resources/what-is-an-agentic-ai-why-should-it-ask-permission.html): 3 autonomy levels + 8-question permission checklist + supervised-agent case.
 - [A CRM that does not connect to your WhatsApp](https://www.ai-business.com.ng/resources/crm-that-doesnt-connect-to-your-whatsapp.html): no-connection supervised CRM; no ban risk, no Meta verification.
 Useful before you have a business (Growth Mission), indispensable while you build one, valuable as your company grows.
+Tools change. Promises do not. AI Business is the customer ledger that survives every channel and every model.\n
