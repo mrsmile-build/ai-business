@@ -28,3 +28,4 @@ Signals so far (from data, not interviews): 4 returners are practitioners (Preci
 - RULE: every outreach ends with ONE concrete 2-minute ask. Vague asks get "what do you want me to do?"
 - Cynthia review: Lead Finder useful for prioritising; fit relevance depends on inputs; drafts must be natural + human-adjusted (validates our design). Offer-aware scoring insight logged.
 - Mercy: will explore + feedback (pending). Favour: on project, will revert (pending); asked whether her video clients lose generated enquiries.
+- Precious: flip exercise to capture-one-new-enquiry. Solomon (Sales Autopsy): pilot proposal (memory layer + his diagnosis, co-brand). Aminu: ops pain + affiliate/reviewer. Grace: written visibility audit instead of call.

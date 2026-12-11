@@ -15,3 +15,4 @@ Canonical one-liner (as Google quotes us): "AI Business remembers every lead for
 
 ## Blog backlog (one post per pain, 1/week)
 2 Wasted ad spend on cold leads | 4 Poor closing copy | 7 Copy-paste broadcasts | 9 No deal stages | 10 Admin overload | 14 No web presence | 15 Solo burnout | 17 Hyper-competition | 19 Low online trust | + global set (leaky DM checkout, onboarding, analytics, no strategy time)
+- Precious lost-contact: interested buyer asked for account details, contact lost, sale died. = CAPTURE AT ENQUIRY TIME is the core wedge (one-tap save from WhatsApp/DM). Sibling of notebook-photo wow.
