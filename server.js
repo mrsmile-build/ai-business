@@ -1213,18 +1213,9 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
     const monthlyLimit = limits.ai_per_month ?? 20;
     const usage = sub.ai_usage || 0;
 
-    if(usage >= monthlyLimit){
-      return res.json({
-        success: false,
-        error: `Monthly AI request limit reached (${monthlyLimit} requests). Upgrade your plan.`,
-        usage,
-        limit: monthlyLimit
-      });
-    }
+    const quotaExhausted = usage >= monthlyLimit;
 
-    const leadFinderQuotaClient = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
-    const { error: quotaErr } = await leadFinderQuotaClient.rpc('increment_ai_usage', { p_user_id: req.user.id, p_increment: 1 });
-    if (quotaErr) console.error("Lead Finder quota RPC error:", quotaErr.message);
+    // AI quota incremented only on HasData success; pool/OSM/assist/import are free.
 
     const { service, location, context, filters } = req.body;
     if(!service || !location) return res.status(400).json({ error: "Service and location required" });
@@ -1240,6 +1231,10 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
       try {
         if (poolLeads && body && body.success) body.source = "pool";
         else if (body && body.success && Array.isArray(body.leads) && body.leads.length) poolUpsert(body.leads, req.body.industry || service, location, countryCode, "upstream");
+        if (body && body.success && Array.isArray(body.leads)) {
+          body.leads.forEach(function(l){ if(l){ l.phone_verified = false; l.phone_status = l.phone ? "listed" : "none"; if(!l.source) l.source = body.source || "upstream"; } });
+          if (body.source === "fallback" || body.leads.some(function(l){ return l && l.source === "fallback"; })) body.attribution = "\u00a9 OpenStreetMap contributors";
+        }
       } catch(e){}
       return originalJson(body);
     };
@@ -1271,7 +1266,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
     let mapsText = "";
     let hasDataSuccess = false;
 
-    if (!poolLeads) {
+    if (!poolLeads && !quotaExhausted) {
     for (let i = 0; i < hasDataKeys.length; i++) {
       const key = hasDataKeys[i];
       let testSerpRes, testMapsRes, testSerpText, testMapsText;
@@ -1309,6 +1304,12 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
       }
     }
 
+    }
+
+    if (hasDataSuccess) {
+      const leadFinderQuotaClient = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+      const { error: quotaErr } = await leadFinderQuotaClient.rpc('increment_ai_usage', { p_user_id: req.user.id, p_increment: 1 });
+      if (quotaErr) console.error("Lead Finder quota RPC error:", quotaErr.message);
     }
 
     // Do not silently turn HasData API errors into "No leads found".
@@ -1354,7 +1355,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
       }
       
       if (!fallbackSuccess && fallbackResponded) {
-        return res.json({ success: true, leads: [], usage: usage, limit: monthlyLimit });
+        return res.json({ success: true, leads: [], usage: usage, limit: monthlyLimit, free_fallback: true });
       }
       if (fallbackSuccess) {
         // Dedup by normalized name (OSM can list the same business as node and way)
@@ -1383,11 +1384,9 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           facebook: l.facebook || null,
           instagram: l.instagram || null,
           whatsapp: l.whatsapp || null,
-          email: l.email || null,
-          facebook: l.facebook || null,
-          instagram: l.instagram || null,
-          whatsapp: l.whatsapp || null,
           phone_source: l.phone ? "ddg" : null,
+          phone_verified: false,
+          phone_status: l.phone ? "listed" : "none",
           source: "fallback",
           message: l.opportunity >= 7
             ? `Hi ${l.name}, I noticed your business ${l.opportunity_tags.includes('no website') ? "doesn't have a website yet" : 'could use some help'}. Businesses like yours in ${location} often lose customers to competitors with an online presence. I can fix that for you - interested?`
@@ -1398,22 +1397,35 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           success: true,
           leads: allLeads,
           usage: usage,
-          limit: monthlyLimit
+          limit: monthlyLimit,
+          free_fallback: true,
+          attribution: "\u00a9 OpenStreetMap contributors"
         });
       }
       
+      const assistQ = encodeURIComponent((req.body.industry || service) + " " + location);
+      const assistUrls = {
+        google_maps: "https://www.google.com/maps/search/" + assistQ,
+        bing: "https://www.bing.com/search?q=" + assistQ,
+        google: "https://www.google.com/search?q=" + assistQ
+      };
+      if (quotaExhausted) {
+        return res.json({ success: true, leads: [], usage: usage, limit: monthlyLimit, free_fallback: true, assist_urls: assistUrls, note: "Plan search limit reached - use free sources below (open searches or import)." });
+      }
       if (combinedError.includes("not_enough_credits") ||
           combinedError.includes("insufficient credits") ||
           combinedError.includes("run out of credits")) {
         return res.status(503).json({
           success: false,
-          error: "Lead Finder is temporarily unavailable because the lead search provider has run out of credits."
+          error: "Lead Finder is temporarily unavailable because the lead search provider has run out of credits.",
+          free_fallback: true, assist_urls: assistUrls
         });
       }
 
       return res.status(503).json({
         success: false,
-        error: "Lead search provider is temporarily unavailable. Please try again later."
+        error: "Lead search provider is temporarily unavailable. Please try again later.",
+        free_fallback: true, assist_urls: assistUrls
       });
     }
 
@@ -5343,6 +5355,34 @@ app.delete("/api/my-memory/lead/:id", authMiddleware, async (req,res)=>{
   }catch(e){res.status(500).json({success:false,error:e.message});}
 });
 
+app.post("/api/lead-finder/assist-urls", authMiddleware, async (req,res)=>{
+  const { service, location } = req.body||{};
+  if(!service||!location) return res.status(400).json({success:false,error:"service and location required"});
+  const q = encodeURIComponent(service+" "+location);
+  res.json({success:true, urls:{ google_maps:"https://www.google.com/maps/search/"+q, bing:"https://www.bing.com/search?q="+q, google:"https://www.google.com/search?q="+q }, note:"Opens in your browser; copy results back via Import. We do not scrape these pages."});
+});
+app.post("/api/leads/import", authMiddleware, async (req,res)=>{
+  try{
+    const rows = Array.isArray(req.body&&req.body.rows)?req.body.rows.slice(0,100):[];
+    if(!rows.length) return res.status(400).json({success:false,error:"rows required"});
+    const normPhone = p => String(p||"").replace(/[^\d+]/g,"").replace(/^0/,"+234");
+    const { data: existing } = await supabase.from("leads").select("name,phone,address").eq("user_id",req.user.id);
+    const key = (n,p,a)=> (String(n||"").toLowerCase().replace(/[^a-z0-9]/g,"")+"|"+(normPhone(p)||String(a||"").toLowerCase().replace(/[^a-z0-9]/g,"")));
+    const seen = new Set((existing||[]).map(x=>key(x.name,x.phone,x.address)));
+    let added=0, skipped=0;
+    for (const r of rows){
+      const name=String(r.name||"").trim(); if(!name){skipped++;continue;}
+      const phone=normPhone(r.phone); const address=String(r.address||"").trim();
+      const k=key(name,phone,address);
+      if(seen.has(k)){skipped++;continue;}
+      seen.add(k);
+      const { error } = await supabase.from("leads").insert({ user_id:req.user.id, name, phone:phone||null, address:address||null, website:String(r.website||"").trim()||null, notes:String(r.notes||"").trim()||null, source:"import", phone_verified:false, imported_at:new Date().toISOString() });
+      if(error){skipped++;continue;}
+      added++;
+    }
+    res.json({success:true, added, skipped});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
