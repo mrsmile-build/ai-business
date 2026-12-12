@@ -1228,14 +1228,19 @@ async function servedKeys(userId){
 async function supplementLeads(industry,location,country,need,exclude){
   const out=[];
   const urls=[process.env.SEARCH_API_URL_1,process.env.SEARCH_API_URL_2].filter(Boolean);
-  for(const u of urls){
+  const broad=/nigeria|lagos/i.test(location||"");
+  const areas=broad?[location,"Ikeja","Yaba","Lekki","Victoria Island","Surulere","Gbagada","Magodo","Ajah","Ikorodu","Agege"]:[location];
+  for(const area of areas){
+    for(const u of urls){
     try{
       const r=await fetch(u+"/api/v1/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:osmCategory(industry),city:location,country:({ng:"Nigeria",gh:"Ghana",ke:"Kenya",za:"South Africa",us:"United States",gb:"United Kingdom"})[country]||null}),signal:AbortSignal.timeout(20000)});
       if(r.ok){const arr=await r.json();
         if(Array.isArray(arr)){for(const l of arr){const k=leadNormKey(l);
           if(l.name&&!exclude.has(k)){out.push({name:l.name,phone:l.phone||null,address:l.address||null,website:l.website||null,rating:null,reviews:null,type:l.category||null,email:l.email||null,facebook:l.facebook||null,instagram:l.instagram||null,whatsapp:l.whatsapp||null,source:"osm",phone_verified:false,phone_status:l.phone?"listed":"none"});exclude.add(k);if(out.length>=need)break;}}}
       }
-    }catch(e){}
+      }catch(e){}
+      if(out.length>=need)break;
+    }
     if(out.length>=need)break;
   }
   return out.slice(0,need);
@@ -1292,6 +1297,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
             const extra = await supplementLeads(req.body.industry || service, location, countryCode, need, seenK);
             if (extra.length) { body.leads = body.leads.concat(extra); body.source = (body.source === "pool") ? "mixed" : (body.source || "upstream"); body.attribution = "\u00a9 OpenStreetMap contributors"; }
           }
+          if (req.body.service) body.leads.forEach(function(l){ if(l) l.message = offerMessage(l, req.body.service); });
           console.log("novelty: before=" + before + " after=" + body.leads.length);
         }
       } catch(e){ console.log("enrich error: " + ((e && e.message) || e)); }
@@ -5447,6 +5453,49 @@ const PAIN_ANGLES=[
  {kw:["clean","fumig","hygiene"],pains:[["Hygiene complaints","Reputation risk","Scheduled, checklist-based cleaning prevents complaints"],["Staff time wasted","Owners doing admin","Job records + reminders free the owner"],["No scheduled contracts","One-off jobs only","Recurring contracts stabilise income"],["No proof of work","Disputes","Before/after photos + reports settle disputes"]]},
  {kw:["logist","deliver","dispatch"],pains:[["Late deliveries","Customers leave","Route + schedule discipline cuts lateness"],["Lost orders","Revenue leaks","One order ledger stops lost jobs"],["No tracking","Support overload","Status updates reduce 'where is my order?' messages"],["No repeat corporate clients","Feast or famine","Contract reminders turn one-offs into retainers"]]}
 ];
+const PAIN_Q={
+ visibility:["When someone searches your trade nearby, can they find you with complete info, photos and prices?","Do your posts tell viewers your services, prices and how to book?","Can a ready customer book in one tap?","Do past clients get reminded to return?"],
+ web:["Does your site load fast on mobile with services and prices?","Can a visitor book or WhatsApp in one tap?","Does your site show recent work and proof?","Do past clients get reminded to return?"],
+ bookkeep:["Do you know your true profit per service?","Are invoices tracked and chased politely?","Are expenses logged for tax?","Is pricing cost-plus rather than guess?"],
+ clean:["Are cleaning jobs scheduled with checklists and proof?","Do contracts recur monthly?","Is before/after documented?","Do clients get reminder visits?"],
+ logist:["Are deliveries on schedule with status updates?","Is every order in one ledger?","Do corporate clients get contract reminders?","Are lost orders tracked?"],
+ default:["Can customers find you with complete info and prices?","Do your posts explain services, prices and next step?","Can a ready customer book in one tap?","Do past clients get reminded to return?"]
+};
+const PAIN_BENEFIT={
+ visibility:"put complete info, recent photos and clear prices where customers search, add a booking link, and remind past clients to return",
+ web:"build a fast mobile page with services, prices, proof and one-tap booking",
+ bookkeep:"separate records, tracked invoices and cost-plus pricing so you know your profit",
+ clean:"scheduled checklist cleaning with before/after proof and recurring contracts",
+ logist:"one order ledger with status updates and contract reminders",
+ default:"make you easy to find, clear to understand and easy to book, then remember your customers"
+};
+function catKey(service){
+  const sv=(service||"").toLowerCase();
+  const hit=PAIN_ANGLES.find(function(p){return p.kw.some(function(k){return sv.includes(k);});});
+  if(!hit)return "default";
+  const k=hit.kw[0];
+  if(["visibility","seo","marketing","social","content","instagram","brand"].includes(k))return "visibility";
+  if(["web","website","landing"].includes(k))return "web";
+  if(["bookkeep","account","tax","finance"].includes(k))return "bookkeep";
+  if(["clean","fumig","hygiene"].includes(k))return "clean";
+  if(["logist","deliver","dispatch"].includes(k))return "logist";
+  return "default";
+}
+function offerMessage(lead, service){
+  const name=lead.name||"there";
+  let obs;
+  if(!lead.website) obs="I noticed your business has no website yet";
+  else if((lead.reviews||0)<10) obs="your listing is new with few reviews";
+  else if(lead.rating) obs="your "+lead.rating+" rating across "+(lead.reviews||0)+" reviews shows real demand";
+  else obs="your business is active in your area";
+  const cat=catKey(service);
+  const qs=PAIN_Q[cat]||PAIN_Q.default;
+  let pick=[0,1];
+  if(!lead.website)pick=[0,2];
+  else if((lead.reviews||0)>=50)pick=[0,3];
+  const benefit=PAIN_BENEFIT[cat]||PAIN_BENEFIT.default;
+  return "Hi "+name+", "+obs+". "+qs[pick[0]]+" "+qs[pick[1]]+" That is exactly what "+(service||"our service")+" fixes: we "+benefit+". Can I show you a 2-minute example?";
+}
 app.post("/api/pain-angles", authMiddleware, async (req,res)=>{
   const {service,niche,location}=req.body||{};
   const sv=(service||"").toLowerCase();
