@@ -1226,24 +1226,33 @@ async function servedKeys(userId){
     return new Set((r.data||[]).map(function(x){return x.normalized_key;}));
   }catch(e){return new Set();}
 }
+const OSM_CACHE = new Map();
 async function supplementLeads(industry,location,country,need,exclude){
-  const out=[];
   const urls=[process.env.SEARCH_API_URL_1,process.env.SEARCH_API_URL_2].filter(Boolean);
+  if(!urls.length||need<=0)return [];
   const broad=/nigeria|lagos/i.test(location||"");
   const areas=broad?[location,"Ikeja","Yaba","Lekki","Victoria Island","Surulere","Gbagada","Magodo","Ajah","Ikorodu","Agege"]:[location];
+  const out=[]; const tasks=[];
   for(const area of areas){
+    const ck=(industry+"|"+area+"|"+country).toLowerCase();
+    const hit=OSM_CACHE.get(ck);
+    if(hit&&Date.now()-hit.ts<3600000){ for(const l of hit.leads){const k=leadNormKey(l); if(l.name&&!exclude.has(k)){out.push(l);exclude.add(k);if(out.length>=need)return out.slice(0,need);} } continue; }
     for(const u of urls){
-    try{
-      const r=await fetch(u+"/api/v1/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:osmCategory(industry),city:location,country:({ng:"Nigeria",gh:"Ghana",ke:"Kenya",za:"South Africa",us:"United States",gb:"United Kingdom"})[country]||null}),signal:AbortSignal.timeout(20000)});
-      if(r.ok){const arr=await r.json();
-        if(Array.isArray(arr)){for(const l of arr){const k=leadNormKey(l);
-          if(l.name&&!exclude.has(k)){out.push({name:l.name,phone:l.phone||null,address:l.address||null,website:l.website||null,rating:null,reviews:null,type:l.category||null,email:l.email||null,facebook:l.facebook||null,instagram:l.instagram||null,whatsapp:l.whatsapp||null,source:"osm",phone_verified:false,phone_status:l.phone?"listed":"none"});exclude.add(k);if(out.length>=need)break;}}}
-      }
-      }catch(e){}
-      if(out.length>=need)break;
+      tasks.push((async()=>{
+        try{
+          const r=await fetch(u+"/api/v1/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:osmCategory(industry),city:area,country:({ng:"Nigeria",gh:"Ghana",ke:"Kenya",za:"South Africa",us:"United States",gb:"United Kingdom"})[country]||null}),signal:AbortSignal.timeout(4000)});
+          if(!r.ok)return [];
+          const arr=await r.json();
+          if(!Array.isArray(arr))return [];
+          const mapped=arr.filter(function(l){return l&&l.name;}).map(function(l){return {name:l.name,phone:l.phone||null,address:l.address||null,website:l.website||null,rating:null,reviews:null,type:l.category||null,email:l.email||null,facebook:l.facebook||null,instagram:l.instagram||null,whatsapp:l.whatsapp||null,source:"osm",phone_verified:false,phone_status:l.phone?"listed":"none"};});
+          OSM_CACHE.set(ck,{ts:Date.now(),leads:mapped});
+          return mapped;
+        }catch(e){return [];}
+      })());
     }
-    if(out.length>=need)break;
   }
+  const settled=await Promise.race([Promise.allSettled(tasks), new Promise(function(r){setTimeout(function(){r([]);},8000);})]);
+  if(Array.isArray(settled)){ for(const st of settled){ if(st.status==="fulfilled"){ for(const l of st.value){ const k=leadNormKey(l); if(!exclude.has(k)){out.push(l);exclude.add(k);if(out.length>=need)return out.slice(0,need);} } } } }
   return out.slice(0,need);
 }
 app.post("/api/lead-finder", authMiddleware, async (req, res) => {
@@ -1377,6 +1386,10 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
 
     // Do not silently turn HasData API errors into "No leads found".
     if (!poolLeads && !hasDataSuccess) {
+      if (quotaExhausted) {
+        const aq = encodeURIComponent((req.body.industry || service) + " " + location);
+        return res.json({ success: true, leads: [], usage: usage, limit: monthlyLimit, free_fallback: true, assist_urls: { google_maps: "https://www.google.com/maps/search/" + aq, bing: "https://www.bing.com/search?q=" + aq, google: "https://www.google.com/search?q=" + aq }, note: "Plan limit reached - free sources: collective pool when available, assisted searches, import." });
+      }
       const combinedError = (serpText + " " + mapsText).toLowerCase();
       
       // FALLBACK: Try our own Search API when HasData fails
@@ -1400,7 +1413,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
               city: location,
               country: ({ng:"Nigeria", gh:"Ghana", ke:"Kenya", za:"South Africa", us:"United States", gb:"United Kingdom"})[detectCountryCode(location)] || null
             }),
-            signal: AbortSignal.timeout(60000)
+            signal: AbortSignal.timeout(8000)
           });
           
           if (fallbackRes.ok) {
