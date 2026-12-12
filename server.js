@@ -1204,6 +1204,42 @@ async function poolUpsert(leads, industry, location, country, source){
   } catch(e){ console.error("poolUpsert:", e.message); }
 }
 
+function leadNormKey(l){ return ((l.name||"")+"|"+(l.address||l.phone||"")).toLowerCase().replace(/[^a-z0-9|]/g,"").slice(0,90); }
+async function poolMarkServedKeys(userId, leads){
+  try{
+    const keys=(leads||[]).map(leadNormKey).filter(function(k){return k&&k.length>=5;});
+    if(!keys.length)return;
+    const pc=createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+    const r=await pc.from("lead_pool").select("id,normalized_key").in("normalized_key",keys);
+    const rows=(r.data||[]).map(function(x){return {user_id:userId,lead_id:x.id};});
+    if(rows.length) await pc.from("lead_pool_served").upsert(rows,{onConflict:"user_id,lead_id"});
+  }catch(e){}
+}
+async function servedKeys(userId){
+  try{
+    const pc=createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+    const sr=await pc.from("lead_pool_served").select("lead_id").eq("user_id",userId);
+    const ids=(sr.data||[]).map(function(x){return x.lead_id;});
+    if(!ids.length)return new Set();
+    const r=await pc.from("lead_pool").select("normalized_key").in("id",ids);
+    return new Set((r.data||[]).map(function(x){return x.normalized_key;}));
+  }catch(e){return new Set();}
+}
+async function supplementLeads(industry,location,country,need,exclude){
+  const out=[];
+  const urls=[process.env.SEARCH_API_URL_1,process.env.SEARCH_API_URL_2].filter(Boolean);
+  for(const u of urls){
+    try{
+      const r=await fetch(u+"/api/v1/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:osmCategory(industry),city:location,country:({ng:"Nigeria",gh:"Ghana",ke:"Kenya",za:"South Africa",us:"United States",gb:"United Kingdom"})[country]||null}),signal:AbortSignal.timeout(20000)});
+      if(r.ok){const arr=await r.json();
+        if(Array.isArray(arr)){for(const l of arr){const k=leadNormKey(l);
+          if(l.name&&!exclude.has(k)){out.push({name:l.name,phone:l.phone||null,address:l.address||null,website:l.website||null,rating:null,reviews:null,type:l.category||null,email:l.email||null,facebook:l.facebook||null,instagram:l.instagram||null,whatsapp:l.whatsapp||null,source:"osm",phone_verified:false,phone_status:l.phone?"listed":"none"});exclude.add(k);if(out.length>=need)break;}}}
+      }
+    }catch(e){}
+    if(out.length>=need)break;
+  }
+  return out.slice(0,need);
+}
 app.post("/api/lead-finder", authMiddleware, async (req, res) => {
   trackEvent(req.user.id, 'lead_finder_searched'); checkAndTriggerActivation(req.user.id, 'lead_finder');
   try {
@@ -1245,6 +1281,18 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           await enrichContacts(body.leads);
           var _en = body.leads.filter(function(x){ return x && (x.email || (x.socials && Object.keys(x.socials).length) || (x.phones && x.phones.length)); }).length;
           console.log("enrich: leads=" + body.leads.length + " withContacts=" + _en);
+        }
+        if (body && body.success && Array.isArray(body.leads)) {
+          const seenK = await servedKeys(req.user.id);
+          const before = body.leads.length;
+          body.leads = body.leads.filter(function(l){ return l && !seenK.has(leadNormKey(l)); });
+          const need = 15 - body.leads.length;
+          if (need > 0) {
+            const extra = await supplementLeads(req.body.industry || service, location, countryCode, need, seenK);
+            if (extra.length) { body.leads = body.leads.concat(extra); body.source = (body.source === "pool") ? "mixed" : (body.source || "upstream"); body.attribution = "\u00a9 OpenStreetMap contributors"; }
+          }
+          await poolMarkServedKeys(req.user.id, body.leads);
+          console.log("novelty: before=" + before + " after=" + body.leads.length);
         }
       } catch(e){ console.log("enrich error: " + ((e && e.message) || e)); }
       return prevJson(body);
