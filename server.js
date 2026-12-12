@@ -1384,6 +1384,10 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
       if (quotaErr) console.error("Lead Finder quota RPC error:", quotaErr.message);
     }
 
+    if (hasDataSuccess && /nigeria|lagos/i.test(location||"")) {
+      mapsText = await mergeMapsAreas(mapsText, req.body.industry || service, countryCode, hasDataKeys);
+    }
+
     // Do not silently turn HasData API errors into "No leads found".
     if (!poolLeads && !hasDataSuccess) {
       if (quotaExhausted) {
@@ -5471,11 +5475,33 @@ app.get('/api/ping', (req, res) => res.json({ ok: true, time: new Date().toISOSt
 app.get('/api/debug-backends', (req, res) => res.json({ active: 'https://ai-business-90n6.onrender.com', note: 'Proxy removed — domain routes directly to active Render instance.' }));
 const PAIN_ANGLES=[
  {kw:["visibility","seo","marketing","social","content","instagram","brand"],pains:[["Invisible on search/Maps","Customers search and choose a competitor they can find","When someone searches your trade in your area, can they find you with complete info, recent photos and clear prices?"],["Posts don't convert","Attention without enquiries","Your work is visible but viewers can't tell services, prices or how to book - interest dies"],["Booking friction","Back-and-forth messages lose ready buyers","One booking link + a clear WhatsApp path turns interest into appointments"],["No repeat reminders","One-time visits instead of regulars","Remembering past clients and reminding them brings repeat revenue"]]},
- {kw:["web","website","landing"],pains:[["No site or an old one","Trust lost before first contact","A clean mobile page with services, prices and proof builds trust before they call"],["No prices/services online","Ready buyers bounce","Clear service + price pages stop the back-and-forth"],["No booking/contact path","Interest leaks","One tap to book or WhatsApp captures the enquiry"],["Slow/broken on mobile","Most visitors leave","Fast mobile pages keep the customers you already earned"]]},
+ {kw:["web","website","landing","site","page","mobile","design"],pains:[["No site or an old one","Trust lost before first contact","A clean mobile page with services, prices and proof builds trust before they call"],["No prices/services online","Ready buyers bounce","Clear service + price pages stop the back-and-forth"],["No booking/contact path","Interest leaks","One tap to book or WhatsApp captures the enquiry"],["Slow/broken on mobile","Most visitors leave","Fast mobile pages keep the customers you already earned"]]},
  {kw:["bookkeep","account","tax","finance"],pains:[["Mixed personal/business money","No idea what's profit","Separate records show true profit per service"],["Unpaid invoices","Cash stuck outside","Polite tracked reminders get invoices paid"],["No expense records","Tax surprises","Simple logs prevent end-year shocks"],["Pricing by guess","Undercharging","Cost-plus pricing protects margin"]]},
- {kw:["clean","fumig","hygiene"],pains:[["Hygiene complaints","Reputation risk","Scheduled, checklist-based cleaning prevents complaints"],["Staff time wasted","Owners doing admin","Job records + reminders free the owner"],["No scheduled contracts","One-off jobs only","Recurring contracts stabilise income"],["No proof of work","Disputes","Before/after photos + reports settle disputes"]]},
+ {kw:["cleaning","cleaner","fumig","hygiene","janitor"],pains:[["Hygiene complaints","Reputation risk","Scheduled, checklist-based cleaning prevents complaints"],["Staff time wasted","Owners doing admin","Job records + reminders free the owner"],["No scheduled contracts","One-off jobs only","Recurring contracts stabilise income"],["No proof of work","Disputes","Before/after photos + reports settle disputes"]]},
  {kw:["logist","deliver","dispatch"],pains:[["Late deliveries","Customers leave","Route + schedule discipline cuts lateness"],["Lost orders","Revenue leaks","One order ledger stops lost jobs"],["No tracking","Support overload","Status updates reduce 'where is my order?' messages"],["No repeat corporate clients","Feast or famine","Contract reminders turn one-offs into retainers"]]}
 ];
+async function mergeMapsAreas(mapsText, industry, countryCode, keys){
+  try{
+    const base=JSON.parse(mapsText);
+    const arrKey=["places","results","local_results","organic_results"].find(function(k){return Array.isArray(base[k]);});
+    if(!arrKey)return mapsText;
+    const areas=["Ikeja","Yaba","Lekki","Surulere","Gbagada"];
+    for(const area of areas){
+      if(base[arrKey].length>=40)break;
+      const q=encodeURIComponent((industry||"")+" "+area);
+      for(const key of keys){
+        try{
+          const r=await fetch("https://api.hasdata.com/scrape/google-maps/search?q="+q+"&gl="+countryCode,{headers:{"x-api-key":key},signal:AbortSignal.timeout(8000)});
+          if(!r.ok)continue;
+          const j=await r.json();
+          const add=j[arrKey]||j.places||j.results||[];
+          if(Array.isArray(add)&&add.length){ base[arrKey]=base[arrKey].concat(add); break; }
+        }catch(e){}
+      }
+    }
+    return JSON.stringify(base);
+  }catch(e){return mapsText;}
+}
 const PAIN_Q={
  visibility:["When someone searches your trade nearby, can they find you with complete info, photos and prices?","Do your posts tell viewers your services, prices and how to book?","Can a ready customer book in one tap?","Do past clients get reminded to return?"],
  web:["Does your site load fast on mobile with services and prices?","Can a visitor book or WhatsApp in one tap?","Does your site show recent work and proof?","Do past clients get reminded to return?"],
@@ -5500,7 +5526,7 @@ function catKey(service){
   if(["visibility","seo","marketing","social","content","instagram","brand"].includes(k))return "visibility";
   if(["web","website","landing"].includes(k))return "web";
   if(["bookkeep","account","tax","finance"].includes(k))return "bookkeep";
-  if(["clean","fumig","hygiene"].includes(k))return "clean";
+  if(["cleaning","cleaner","fumig","hygiene","janitor"].includes(k))return "clean";
   if(["logist","deliver","dispatch"].includes(k))return "logist";
   return "default";
 }
