@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lead Finder diagnostic</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:20px 16px;max-width:760px;margin:auto;line-height:1.6}pre{background:#111c2e;border:1px solid #1e293b;border-radius:10px;padding:12px;font-size:12px;overflow:auto}p,li{font-size:13px;color:#cbd5e1}a{color:#60a5fa}</style>
+</head><body>
+<h1 style="font-size:22px">Last Lead Finder search</h1>
+<p>Run a search (even if it errors), then reload this page.</p>
+<pre id="out">Loading...</pre>
+<ul>
+<li><b>hasData.ok true + novelty.after &gt; 0 + you saw "Network error"</b> = client timeout / Render cold start. Fix: UptimeRobot 5-min ping on /api/ping.</li>
+<li><b>hasData.ok true + novelty.after 0 + fallback.success false</b> = own Search API unreachable. Check SEARCH_API_URL_1/2 env.</li>
+<li><b>hasData.ok false + fallback false</b> = keys/credits issue (HasData itself is up).</li>
+<li><b>refunded true</b> = zero-lead quota refund worked.</li>
+<li><b>pool.served &gt; 0</b> = served from collective storage, no HasData, no quota.</li>
+</ul>
+<p><a href="/dashboard">Back to dashboard</a></p>
+<script>
+var t=localStorage.getItem('token')||localStorage.getItem('ab_token')||localStorage.getItem('access_token')||'';
+fetch('/api/diag/leadfinder',{headers:{'Authorization':'Bearer '+t}}).then(function(r){return r.json();}).then(function(d){document.getElementById('out').textContent=JSON.stringify(d.diag||d,null,2);}).catch(function(e){document.getElementById('out').textContent='error: '+e;});
+</script>
+</body></html>

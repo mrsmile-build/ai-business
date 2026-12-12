@@ -1204,6 +1204,7 @@ async function poolUpsert(leads, industry, location, country, source){
   } catch(e){ console.error("poolUpsert:", e.message); }
 }
 
+let LAST_LF_DIAG = { ts: null };
 function leadNormKey(l){ return ((l.name||"")+"|"+(l.address||l.phone||"")).toLowerCase().replace(/[^a-z0-9|]/g,"").slice(0,90); }
 async function poolMarkServedKeys(userId, leads){
   try{
@@ -1259,6 +1260,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
     // AI quota incremented only on HasData success; pool/OSM/assist/import are free.
 
     const { service, location, context, filters } = req.body;
+    LAST_LF_DIAG = { ts: new Date().toISOString(), service: service, industry: req.body.industry, location: location };
     if(!service || !location) return res.status(400).json({ error: "Service and location required" });
 
     // Search HasData - rotate through all configured API keys.
@@ -1278,7 +1280,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           if (body.source === "fallback" || body.leads.some(function(l){ return l && l.source === "fallback"; })) body.attribution = "\u00a9 OpenStreetMap contributors";
         }
         if (body && body.success && Array.isArray(body.leads) && body.leads.length === 0 && hasDataSuccess) {
-          try { const qc = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY); await qc.rpc('increment_ai_usage', { p_user_id: req.user.id, p_increment: -1 }); console.log("quota refunded: 0 leads"); } catch(e){}
+          try { const qc = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY); await qc.rpc('increment_ai_usage', { p_user_id: req.user.id, p_increment: -1 }); LAST_LF_DIAG.refunded = true; console.log("quota refunded: 0 leads"); } catch(e){}
         }
       } catch(e){}
       return originalJson(body);
@@ -1301,6 +1303,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
             if (extra.length) { body.leads = body.leads.concat(extra); body.source = (body.source === "pool") ? "mixed" : (body.source || "upstream"); body.attribution = "\u00a9 OpenStreetMap contributors"; }
           }
           if (req.body.service) body.leads.forEach(function(l){ if(l) l.message = offerMessage(l, req.body.service); });
+          LAST_LF_DIAG.novelty = { before: before, after: body.leads.length };
           console.log("novelty: before=" + before + " after=" + body.leads.length);
         }
       } catch(e){ console.log("enrich error: " + ((e && e.message) || e)); }
@@ -1309,6 +1312,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
     try {
       const pool = await poolServe(req.user.id, req.body.industry || service, location, countryCode, filters, 15);
       if (pool && pool.enough && pool.leads.length) { poolLeads = pool.leads; poolRecordServed(req.user.id, poolLeads); }
+      LAST_LF_DIAG.pool = { served: poolLeads ? poolLeads.length : 0 };
     } catch (poolErr) { console.error("poolServe failed, falling upstream:", poolErr.message); }
 
     const hasDataKeys = [
@@ -1347,10 +1351,12 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
         serpText = testSerpText;
         mapsText = testMapsText;
         hasDataSuccess = true;
+        LAST_LF_DIAG.hasData = { ok: true, key: i + 1 };
 
         console.log(`Lead Finder HasData: key ${i + 1} succeeded.`);
         break;
       } catch (err) {
+        LAST_LF_DIAG.hasData = { ok: false, key: i + 1, error: err.message };
         console.error(`Lead Finder HasData: key ${i + 1} failed`, {
           serpStatus: testSerpRes ? testSerpRes.status : 'N/A',
           mapsStatus: testMapsRes ? testMapsRes.status : 'N/A',
@@ -1411,6 +1417,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
         }
       }
       
+      LAST_LF_DIAG.fallback = { tried: searchApiUrls.length, success: fallbackSuccess, responded: fallbackResponded };
       if (!fallbackSuccess && fallbackResponded) {
         return res.json({ success: true, leads: [], usage: usage, limit: monthlyLimit, free_fallback: true });
       }
@@ -5506,6 +5513,7 @@ app.post("/api/pain-angles", authMiddleware, async (req,res)=>{
   const pains=(hit?hit.pains:[["Hard to discover","Customers choose whoever they find","Make the business easy to find and understand"],["Unclear offer","Interest doesn't convert","State services, prices and next step plainly"],["Contact friction","Ready buyers leak","One clear contact/booking path"],["No retention","One-time customers","Remember and remind past clients"]]);
   res.json({success:true, service:service, niche:niche, pains:pains.map(function(p){return {pain:p[0],cost:p[1],hook:p[2]};}), note:"Pains derive from YOUR offer + target niche. Different offer = different pains."});
 });
+app.get("/api/diag/leadfinder", authMiddleware, (req,res)=>res.json({success:true, diag: LAST_LF_DIAG}));
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
