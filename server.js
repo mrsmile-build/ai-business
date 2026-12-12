@@ -1277,6 +1277,9 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           body.leads.forEach(function(l){ if(l){ l.phone_verified = false; l.phone_status = l.phone ? "listed" : "none"; if(!l.source) l.source = body.source || "upstream"; } });
           if (body.source === "fallback" || body.leads.some(function(l){ return l && l.source === "fallback"; })) body.attribution = "\u00a9 OpenStreetMap contributors";
         }
+        if (body && body.success && Array.isArray(body.leads) && body.leads.length === 0 && hasDataSuccess) {
+          try { const qc = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY); await qc.rpc('increment_ai_usage', { p_user_id: req.user.id, p_increment: -1 }); console.log("quota refunded: 0 leads"); } catch(e){}
+        }
       } catch(e){}
       return originalJson(body);
     };
