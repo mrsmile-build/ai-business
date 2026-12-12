@@ -135,3 +135,5 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Research (later): which visibility service outsources most / recurring demand / sellable without references / deliverable internationally; agency & freelancer packages/pricing.
 - Durability: append-only lead history/audit; capture-once prefill (lead->proposal->invoice->booking); weekly digest email; service-job routing rules (quote/inspection/escalate).
 - Lead Finder deeper novelty: query variation / area-splitting / HasData pagination for beyond-OSM inventory (after novelty fix proven).
+- Salon test niche (NOT permanent): 20 established/premium salons; one-time presence-improvement first offer; track replies/problem-recognition/interest/ability-to-pay/sales. Four pillars: visibility/content/bookings/retention -> Health+Visibility/Moments/booking/follow-up+proof.
+- Offer-aware pains: integrate /api/pain-angles into lead-finder auto-drafts (next).

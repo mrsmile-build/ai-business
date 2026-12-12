@@ -1263,10 +1263,11 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
     // === COLLECTIVE MEMORY: serve from pool before spending upstream quota ===
     let poolLeads = null;
     const originalJson = res.json.bind(res);
-    res.json = function(body){
+    res.json = async function(body){
       try {
         if (poolLeads && body && body.success) body.source = "pool";
-        else if (body && body.success && Array.isArray(body.leads) && body.leads.length) poolUpsert(body.leads, req.body.industry || service, location, countryCode, "upstream");
+        else if (body && body.success && Array.isArray(body.leads) && body.leads.length) { await poolUpsert(body.leads, req.body.industry || service, location, countryCode, "upstream"); await poolMarkServedKeys(req.user.id, body.leads); }
+        if (poolLeads && body && body.success) await poolMarkServedKeys(req.user.id, body.leads);
         if (body && body.success && Array.isArray(body.leads)) {
           body.leads.forEach(function(l){ if(l){ l.phone_verified = false; l.phone_status = l.phone ? "listed" : "none"; if(!l.source) l.source = body.source || "upstream"; } });
           if (body.source === "fallback" || body.leads.some(function(l){ return l && l.source === "fallback"; })) body.attribution = "\u00a9 OpenStreetMap contributors";
@@ -1291,7 +1292,6 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
             const extra = await supplementLeads(req.body.industry || service, location, countryCode, need, seenK);
             if (extra.length) { body.leads = body.leads.concat(extra); body.source = (body.source === "pool") ? "mixed" : (body.source || "upstream"); body.attribution = "\u00a9 OpenStreetMap contributors"; }
           }
-          await poolMarkServedKeys(req.user.id, body.leads);
           console.log("novelty: before=" + before + " after=" + body.leads.length);
         }
       } catch(e){ console.log("enrich error: " + ((e && e.message) || e)); }
@@ -5440,6 +5440,20 @@ app.get("/api/my-memory/export", authMiddleware, async (req,res)=>{
 });
 app.get('/api/ping', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 app.get('/api/debug-backends', (req, res) => res.json({ active: 'https://ai-business-90n6.onrender.com', note: 'Proxy removed — domain routes directly to active Render instance.' }));
+const PAIN_ANGLES=[
+ {kw:["visibility","seo","marketing","social","content","instagram","brand"],pains:[["Invisible on search/Maps","Customers search and choose a competitor they can find","When someone searches your trade in your area, can they find you with complete info, recent photos and clear prices?"],["Posts don't convert","Attention without enquiries","Your work is visible but viewers can't tell services, prices or how to book - interest dies"],["Booking friction","Back-and-forth messages lose ready buyers","One booking link + a clear WhatsApp path turns interest into appointments"],["No repeat reminders","One-time visits instead of regulars","Remembering past clients and reminding them brings repeat revenue"]]},
+ {kw:["web","website","landing"],pains:[["No site or an old one","Trust lost before first contact","A clean mobile page with services, prices and proof builds trust before they call"],["No prices/services online","Ready buyers bounce","Clear service + price pages stop the back-and-forth"],["No booking/contact path","Interest leaks","One tap to book or WhatsApp captures the enquiry"],["Slow/broken on mobile","Most visitors leave","Fast mobile pages keep the customers you already earned"]]},
+ {kw:["bookkeep","account","tax","finance"],pains:[["Mixed personal/business money","No idea what's profit","Separate records show true profit per service"],["Unpaid invoices","Cash stuck outside","Polite tracked reminders get invoices paid"],["No expense records","Tax surprises","Simple logs prevent end-year shocks"],["Pricing by guess","Undercharging","Cost-plus pricing protects margin"]]},
+ {kw:["clean","fumig","hygiene"],pains:[["Hygiene complaints","Reputation risk","Scheduled, checklist-based cleaning prevents complaints"],["Staff time wasted","Owners doing admin","Job records + reminders free the owner"],["No scheduled contracts","One-off jobs only","Recurring contracts stabilise income"],["No proof of work","Disputes","Before/after photos + reports settle disputes"]]},
+ {kw:["logist","deliver","dispatch"],pains:[["Late deliveries","Customers leave","Route + schedule discipline cuts lateness"],["Lost orders","Revenue leaks","One order ledger stops lost jobs"],["No tracking","Support overload","Status updates reduce 'where is my order?' messages"],["No repeat corporate clients","Feast or famine","Contract reminders turn one-offs into retainers"]]}
+];
+app.post("/api/pain-angles", authMiddleware, async (req,res)=>{
+  const {service,niche,location}=req.body||{};
+  const sv=(service||"").toLowerCase();
+  const hit=PAIN_ANGLES.find(function(p){return p.kw.some(function(k){return sv.includes(k);});});
+  const pains=(hit?hit.pains:[["Hard to discover","Customers choose whoever they find","Make the business easy to find and understand"],["Unclear offer","Interest doesn't convert","State services, prices and next step plainly"],["Contact friction","Ready buyers leak","One clear contact/booking path"],["No retention","One-time customers","Remember and remind past clients"]]);
+  res.json({success:true, service:service, niche:niche, pains:pains.map(function(p){return {pain:p[0],cost:p[1],hook:p[2]};}), note:"Pains derive from YOUR offer + target niche. Different offer = different pains."});
+});
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
