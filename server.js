@@ -1253,33 +1253,7 @@ async function supplementLeads(industry,location,country,need,exclude){
   }
   const settled=await Promise.race([Promise.allSettled(tasks), new Promise(function(r){setTimeout(function(){r([]);},8000);})]);
   if(Array.isArray(settled)){ for(const st of settled){ if(st.status==="fulfilled"){ for(const l of st.value){ const k=leadNormKey(l); if(!exclude.has(k)){out.push(l);exclude.add(k);if(out.length>=need)return out.slice(0,need);} } } } }
-  if(out.length<need){ const extra=await overpassDirect(industry,location,need-out.length,exclude); for(const l of extra) out.push(l); }
   return out.slice(0,need);
-}
-async function overpassDirect(industry, location, need, exclude){
-  try{
-    const g=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(location),{headers:{"User-Agent":"ai-business-leadfinder/1.0"},signal:AbortSignal.timeout(6000)});
-    if(!g.ok)return [];
-    const gj=await g.json(); if(!gj.length)return [];
-    const lat=gj[0].lat, lon=gj[0].lon;
-    const AMEN=["restaurant","fast_food","cafe","coffee_shop","bar","pub","hotel","guest_house","clinic","doctors","hospital","pharmacy","bank","school","kindergarten","place_of_worship","fitness_centre","gym"];
-    const OFF=["estate_agent","office","company"];
-    const sel=osmCategory(industry).split(",").map(function(c){
-      const key=AMEN.includes(c)?"amenity":(OFF.includes(c)?"office":"shop");
-      return 'node["'+key+'"="'+c+'"](around 12000,'+lat+','+lon+');';
-    }).join("");
-    const q="[out:json][timeout:20];("+sel+");out body 60;";
-    const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),signal:AbortSignal.timeout(12000)});
-    if(!r.ok)return [];
-    const j=await r.json(); const out=[];
-    for(const el of (j.elements||[])){
-      const t=el.tags||{}; if(!t.name)continue;
-      const ph=t.phone||t["contact:phone"]||null;
-      const l={name:t.name,phone:ph,address:[t["addr:street"],t["addr:city"]].filter(Boolean).join(", ")||null,website:t.website||t["contact:website"]||null,rating:null,reviews:null,type:t.shop||t.amenity||t.office||null,email:t.email||null,facebook:null,instagram:null,whatsapp:null,source:"osm",phone_verified:false,phone_status:ph?"listed":"none"};
-      const k=leadNormKey(l); if(!exclude.has(k)){out.push(l);exclude.add(k);if(out.length>=need)break;}
-    }
-    return out;
-  }catch(e){return [];}
 }
 app.post("/api/lead-finder", authMiddleware, async (req, res) => {
   trackEvent(req.user.id, 'lead_finder_searched'); checkAndTriggerActivation(req.user.id, 'lead_finder');
@@ -1314,7 +1288,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           body.leads.forEach(function(l){ if(l){ l.phone_verified = false; l.phone_status = l.phone ? "listed" : "none"; if(!l.source) l.source = body.source || "upstream"; } });
           if (body.source === "fallback" || body.leads.some(function(l){ return l && l.source === "fallback"; })) body.attribution = "\u00a9 OpenStreetMap contributors";
         }
-        if (body && body.success && Array.isArray(body.leads) && body.leads.length === 0 && !LAST_LF_DIAG.refunded) {
+        if (body && body.success && Array.isArray(body.leads) && body.leads.length === 0 && hasDataSuccess) {
           try { const qc = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY); await qc.rpc('increment_ai_usage', { p_user_id: req.user.id, p_increment: -1 }); LAST_LF_DIAG.refunded = true; console.log("quota refunded: 0 leads"); } catch(e){}
         }
       } catch(e){}
@@ -1391,7 +1365,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
         console.log(`Lead Finder HasData: key ${i + 1} succeeded.`);
         break;
       } catch (err) {
-        LAST_LF_DIAG.hasData = { ok: false, key: i + 1, error: err.message, detail: ((serpText||"")+" "+(mapsText||"")).slice(0,200) };
+        LAST_LF_DIAG.hasData = { ok: false, key: i + 1, error: err.message };
         console.error(`Lead Finder HasData: key ${i + 1} failed`, {
           serpStatus: testSerpRes ? testSerpRes.status : 'N/A',
           mapsStatus: testMapsRes ? testMapsRes.status : 'N/A',
@@ -1408,11 +1382,6 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
       const leadFinderQuotaClient = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
       const { error: quotaErr } = await leadFinderQuotaClient.rpc('increment_ai_usage', { p_user_id: req.user.id, p_increment: 1 });
       if (quotaErr) console.error("Lead Finder quota RPC error:", quotaErr.message);
-    }
-
-    if (hasDataSuccess && /nigeria|lagos/i.test(location||"")) {
-      const seenCount = (await servedKeys(req.user.id)).size;
-      if (seenCount > 0) mapsText = await mergeMapsAreas(mapsText, req.body.industry || service, countryCode, hasDataKeys, 2);
     }
 
     // Do not silently turn HasData API errors into "No leads found".
@@ -5502,33 +5471,11 @@ app.get('/api/ping', (req, res) => res.json({ ok: true, time: new Date().toISOSt
 app.get('/api/debug-backends', (req, res) => res.json({ active: 'https://ai-business-90n6.onrender.com', note: 'Proxy removed — domain routes directly to active Render instance.' }));
 const PAIN_ANGLES=[
  {kw:["visibility","seo","marketing","social","content","instagram","brand"],pains:[["Invisible on search/Maps","Customers search and choose a competitor they can find","When someone searches your trade in your area, can they find you with complete info, recent photos and clear prices?"],["Posts don't convert","Attention without enquiries","Your work is visible but viewers can't tell services, prices or how to book - interest dies"],["Booking friction","Back-and-forth messages lose ready buyers","One booking link + a clear WhatsApp path turns interest into appointments"],["No repeat reminders","One-time visits instead of regulars","Remembering past clients and reminding them brings repeat revenue"]]},
- {kw:["web","website","landing","site","page","mobile","design"],pains:[["No site or an old one","Trust lost before first contact","A clean mobile page with services, prices and proof builds trust before they call"],["No prices/services online","Ready buyers bounce","Clear service + price pages stop the back-and-forth"],["No booking/contact path","Interest leaks","One tap to book or WhatsApp captures the enquiry"],["Slow/broken on mobile","Most visitors leave","Fast mobile pages keep the customers you already earned"]]},
+ {kw:["web","website","landing"],pains:[["No site or an old one","Trust lost before first contact","A clean mobile page with services, prices and proof builds trust before they call"],["No prices/services online","Ready buyers bounce","Clear service + price pages stop the back-and-forth"],["No booking/contact path","Interest leaks","One tap to book or WhatsApp captures the enquiry"],["Slow/broken on mobile","Most visitors leave","Fast mobile pages keep the customers you already earned"]]},
  {kw:["bookkeep","account","tax","finance"],pains:[["Mixed personal/business money","No idea what's profit","Separate records show true profit per service"],["Unpaid invoices","Cash stuck outside","Polite tracked reminders get invoices paid"],["No expense records","Tax surprises","Simple logs prevent end-year shocks"],["Pricing by guess","Undercharging","Cost-plus pricing protects margin"]]},
- {kw:["cleaning","cleaner","fumig","hygiene","janitor"],pains:[["Hygiene complaints","Reputation risk","Scheduled, checklist-based cleaning prevents complaints"],["Staff time wasted","Owners doing admin","Job records + reminders free the owner"],["No scheduled contracts","One-off jobs only","Recurring contracts stabilise income"],["No proof of work","Disputes","Before/after photos + reports settle disputes"]]},
+ {kw:["clean","fumig","hygiene"],pains:[["Hygiene complaints","Reputation risk","Scheduled, checklist-based cleaning prevents complaints"],["Staff time wasted","Owners doing admin","Job records + reminders free the owner"],["No scheduled contracts","One-off jobs only","Recurring contracts stabilise income"],["No proof of work","Disputes","Before/after photos + reports settle disputes"]]},
  {kw:["logist","deliver","dispatch"],pains:[["Late deliveries","Customers leave","Route + schedule discipline cuts lateness"],["Lost orders","Revenue leaks","One order ledger stops lost jobs"],["No tracking","Support overload","Status updates reduce 'where is my order?' messages"],["No repeat corporate clients","Feast or famine","Contract reminders turn one-offs into retainers"]]}
 ];
-async function mergeMapsAreas(mapsText, industry, countryCode, keys, maxAreas){
-  try{
-    const base=JSON.parse(mapsText);
-    const arrKey=["places","results","local_results","organic_results"].find(function(k){return Array.isArray(base[k]);});
-    if(!arrKey)return mapsText;
-    const areas=["Ikeja","Yaba","Lekki","Surulere","Gbagada"].slice(0, maxAreas||2);
-    for(const area of areas){
-      if(base[arrKey].length>=40)break;
-      const q=encodeURIComponent((industry||"")+" "+area);
-      for(const key of keys){
-        try{
-          const r=await fetch("https://api.hasdata.com/scrape/google-maps/search?q="+q+"&gl="+countryCode,{headers:{"x-api-key":key},signal:AbortSignal.timeout(8000)});
-          if(!r.ok)continue;
-          const j=await r.json();
-          const add=j[arrKey]||j.places||j.results||[];
-          if(Array.isArray(add)&&add.length){ base[arrKey]=base[arrKey].concat(add); break; }
-        }catch(e){}
-      }
-    }
-    return JSON.stringify(base);
-  }catch(e){return mapsText;}
-}
 const PAIN_Q={
  visibility:["When someone searches your trade nearby, can they find you with complete info, photos and prices?","Do your posts tell viewers your services, prices and how to book?","Can a ready customer book in one tap?","Do past clients get reminded to return?"],
  web:["Does your site load fast on mobile with services and prices?","Can a visitor book or WhatsApp in one tap?","Does your site show recent work and proof?","Do past clients get reminded to return?"],
@@ -5553,7 +5500,7 @@ function catKey(service){
   if(["visibility","seo","marketing","social","content","instagram","brand"].includes(k))return "visibility";
   if(["web","website","landing"].includes(k))return "web";
   if(["bookkeep","account","tax","finance"].includes(k))return "bookkeep";
-  if(["cleaning","cleaner","fumig","hygiene","janitor"].includes(k))return "clean";
+  if(["clean","fumig","hygiene"].includes(k))return "clean";
   if(["logist","deliver","dispatch"].includes(k))return "logist";
   return "default";
 }
