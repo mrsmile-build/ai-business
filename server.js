@@ -1253,7 +1253,33 @@ async function supplementLeads(industry,location,country,need,exclude){
   }
   const settled=await Promise.race([Promise.allSettled(tasks), new Promise(function(r){setTimeout(function(){r([]);},8000);})]);
   if(Array.isArray(settled)){ for(const st of settled){ if(st.status==="fulfilled"){ for(const l of st.value){ const k=leadNormKey(l); if(!exclude.has(k)){out.push(l);exclude.add(k);if(out.length>=need)return out.slice(0,need);} } } } }
+  if(out.length<need){ const extra=await overpassDirect(industry,location,need-out.length,exclude); for(const l of extra) out.push(l); }
   return out.slice(0,need);
+}
+async function overpassDirect(industry, location, need, exclude){
+  try{
+    const g=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(location),{headers:{"User-Agent":"ai-business-leadfinder/1.0"},signal:AbortSignal.timeout(6000)});
+    if(!g.ok)return [];
+    const gj=await g.json(); if(!gj.length)return [];
+    const lat=gj[0].lat, lon=gj[0].lon;
+    const AMEN=["restaurant","fast_food","cafe","coffee_shop","bar","pub","hotel","guest_house","clinic","doctors","hospital","pharmacy","bank","school","kindergarten","place_of_worship","fitness_centre","gym"];
+    const OFF=["estate_agent","office","company"];
+    const sel=osmCategory(industry).split(",").map(function(c){
+      const key=AMEN.includes(c)?"amenity":(OFF.includes(c)?"office":"shop");
+      return 'node["'+key+'"="'+c+'"](around 12000,'+lat+','+lon+');';
+    }).join("");
+    const q="[out:json][timeout:20];("+sel+");out body 60;";
+    const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),signal:AbortSignal.timeout(12000)});
+    if(!r.ok)return [];
+    const j=await r.json(); const out=[];
+    for(const el of (j.elements||[])){
+      const t=el.tags||{}; if(!t.name)continue;
+      const ph=t.phone||t["contact:phone"]||null;
+      const l={name:t.name,phone:ph,address:[t["addr:street"],t["addr:city"]].filter(Boolean).join(", ")||null,website:t.website||t["contact:website"]||null,rating:null,reviews:null,type:t.shop||t.amenity||t.office||null,email:t.email||null,facebook:null,instagram:null,whatsapp:null,source:"osm",phone_verified:false,phone_status:ph?"listed":"none"};
+      const k=leadNormKey(l); if(!exclude.has(k)){out.push(l);exclude.add(k);if(out.length>=need)break;}
+    }
+    return out;
+  }catch(e){return [];}
 }
 app.post("/api/lead-finder", authMiddleware, async (req, res) => {
   trackEvent(req.user.id, 'lead_finder_searched'); checkAndTriggerActivation(req.user.id, 'lead_finder');
@@ -1288,7 +1314,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           body.leads.forEach(function(l){ if(l){ l.phone_verified = false; l.phone_status = l.phone ? "listed" : "none"; if(!l.source) l.source = body.source || "upstream"; } });
           if (body.source === "fallback" || body.leads.some(function(l){ return l && l.source === "fallback"; })) body.attribution = "\u00a9 OpenStreetMap contributors";
         }
-        if (body && body.success && Array.isArray(body.leads) && body.leads.length === 0 && hasDataSuccess) {
+        if (body && body.success && Array.isArray(body.leads) && body.leads.length === 0 && !LAST_LF_DIAG.refunded) {
           try { const qc = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY); await qc.rpc('increment_ai_usage', { p_user_id: req.user.id, p_increment: -1 }); LAST_LF_DIAG.refunded = true; console.log("quota refunded: 0 leads"); } catch(e){}
         }
       } catch(e){}
@@ -1365,7 +1391,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
         console.log(`Lead Finder HasData: key ${i + 1} succeeded.`);
         break;
       } catch (err) {
-        LAST_LF_DIAG.hasData = { ok: false, key: i + 1, error: err.message };
+        LAST_LF_DIAG.hasData = { ok: false, key: i + 1, error: err.message, detail: ((serpText||"")+" "+(mapsText||"")).slice(0,200) };
         console.error(`Lead Finder HasData: key ${i + 1} failed`, {
           serpStatus: testSerpRes ? testSerpRes.status : 'N/A',
           mapsStatus: testMapsRes ? testMapsRes.status : 'N/A',
@@ -1385,7 +1411,8 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
     }
 
     if (hasDataSuccess && /nigeria|lagos/i.test(location||"")) {
-      mapsText = await mergeMapsAreas(mapsText, req.body.industry || service, countryCode, hasDataKeys);
+      const seenCount = (await servedKeys(req.user.id)).size;
+      if (seenCount > 0) mapsText = await mergeMapsAreas(mapsText, req.body.industry || service, countryCode, hasDataKeys, 2);
     }
 
     // Do not silently turn HasData API errors into "No leads found".
@@ -5480,12 +5507,12 @@ const PAIN_ANGLES=[
  {kw:["cleaning","cleaner","fumig","hygiene","janitor"],pains:[["Hygiene complaints","Reputation risk","Scheduled, checklist-based cleaning prevents complaints"],["Staff time wasted","Owners doing admin","Job records + reminders free the owner"],["No scheduled contracts","One-off jobs only","Recurring contracts stabilise income"],["No proof of work","Disputes","Before/after photos + reports settle disputes"]]},
  {kw:["logist","deliver","dispatch"],pains:[["Late deliveries","Customers leave","Route + schedule discipline cuts lateness"],["Lost orders","Revenue leaks","One order ledger stops lost jobs"],["No tracking","Support overload","Status updates reduce 'where is my order?' messages"],["No repeat corporate clients","Feast or famine","Contract reminders turn one-offs into retainers"]]}
 ];
-async function mergeMapsAreas(mapsText, industry, countryCode, keys){
+async function mergeMapsAreas(mapsText, industry, countryCode, keys, maxAreas){
   try{
     const base=JSON.parse(mapsText);
     const arrKey=["places","results","local_results","organic_results"].find(function(k){return Array.isArray(base[k]);});
     if(!arrKey)return mapsText;
-    const areas=["Ikeja","Yaba","Lekki","Surulere","Gbagada"];
+    const areas=["Ikeja","Yaba","Lekki","Surulere","Gbagada"].slice(0, maxAreas||2);
     for(const area of areas){
       if(base[arrKey].length>=40)break;
       const q=encodeURIComponent((industry||"")+" "+area);
