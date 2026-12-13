@@ -137,3 +137,4 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Lead Finder deeper novelty: query variation / area-splitting / HasData pagination for beyond-OSM inventory (after novelty fix proven).
 - Salon test niche (NOT permanent): 20 established/premium salons; one-time presence-improvement first offer; track replies/problem-recognition/interest/ability-to-pay/sales. Four pillars: visibility/content/bookings/retention -> Health+Visibility/Moments/booking/follow-up+proof.
 - Offer-aware pains: integrate /api/pain-angles into lead-finder auto-drafts (next).
+- MOAT P0: lead_events append-only + relations + audit (SQL below). P1 learned voice from recovered-revenue. P2 permanent living links. P3 RLS+security page+no-train promise. P4 collective benchmarks. P5 team roles.
