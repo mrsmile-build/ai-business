@@ -190,9 +190,9 @@ let currentUser = null;
 window.userCurrency = "NGN";
 window.currencySymbol = "₦";
 window.REGIONAL_PRICES = window.REGIONAL_PRICES || {
-  starter: { NGN:6000, USD:6, GBP:5, EUR:6, GHS:60, KES:800, ZAR:110, CAD:8, AUD:9, INR:500 },
-  pro:     { NGN:15000, USD:15, GBP:12, EUR:15, GHS:220, KES:2000, ZAR:270, CAD:20, AUD:23, INR:1250 },
-  business:{ NGN:45000, USD:45, GBP:36, EUR:45, GHS:650, KES:6000, ZAR:800, CAD:60, AUD:68, INR:3750 }
+  starter: { NGN:9000, USD:6, GBP:5, EUR:6, GHS:60, KES:800, ZAR:110, CAD:8, AUD:9, INR:500 },
+  pro:     { NGN:22500, USD:15, GBP:12, EUR:15, GHS:220, KES:2000, ZAR:270, CAD:20, AUD:23, INR:1250 },
+  business:{ NGN:67500, USD:45, GBP:36, EUR:45, GHS:650, KES:6000, ZAR:800, CAD:60, AUD:68, INR:3750 }
 };
 window.COUNTRY_TO_CURRENCY = window.COUNTRY_TO_CURRENCY || {
   NG:"NGN", GH:"GHS", KE:"KES", ZA:"ZAR", US:"USD", GB:"GBP", DE:"EUR", FR:"EUR",
