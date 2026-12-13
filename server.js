@@ -1188,6 +1188,9 @@ async function poolRecordServed(userId, leads){
     if (rows.length) await pc.from("lead_pool_served").upsert(rows, { onConflict: "user_id,lead_id" });
   } catch(e){}
 }
+async function phoneFromSite(u){
+  try{ const r=await fetch(u,{signal:AbortSignal.timeout(4000),headers:{"User-Agent":"Mozilla/5.0"}}); if(!r.ok)return null; const t=await r.text(); const m=t.match(/(?:\+?234|0)[789][01]\d{8}/); return m?m[0]:null; }catch(e){return null;}
+}
 async function poolUpsert(leads, industry, location, country, source){
   try {
     const pc = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -1204,57 +1207,6 @@ async function poolUpsert(leads, industry, location, country, source){
   } catch(e){ console.error("poolUpsert:", e.message); }
 }
 
-let LAST_LF_DIAG = { ts: null };
-function leadNormKey(l){ return ((l.name||"")+"|"+(l.address||l.phone||"")).toLowerCase().replace(/[^a-z0-9|]/g,"").slice(0,90); }
-async function poolMarkServedKeys(userId, leads){
-  try{
-    const keys=(leads||[]).map(leadNormKey).filter(function(k){return k&&k.length>=5;});
-    if(!keys.length)return;
-    const pc=createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
-    const r=await pc.from("lead_pool").select("id,normalized_key").in("normalized_key",keys);
-    const rows=(r.data||[]).map(function(x){return {user_id:userId,lead_id:x.id};});
-    if(rows.length) await pc.from("lead_pool_served").upsert(rows,{onConflict:"user_id,lead_id"});
-  }catch(e){}
-}
-async function servedKeys(userId){
-  try{
-    const pc=createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
-    const sr=await pc.from("lead_pool_served").select("lead_id").eq("user_id",userId);
-    const ids=(sr.data||[]).map(function(x){return x.lead_id;});
-    if(!ids.length)return new Set();
-    const r=await pc.from("lead_pool").select("normalized_key").in("id",ids);
-    return new Set((r.data||[]).map(function(x){return x.normalized_key;}));
-  }catch(e){return new Set();}
-}
-const OSM_CACHE = new Map();
-async function supplementLeads(industry,location,country,need,exclude){
-  const urls=[process.env.SEARCH_API_URL_1,process.env.SEARCH_API_URL_2].filter(Boolean);
-  if(!urls.length||need<=0)return [];
-  const broad=/nigeria|lagos/i.test(location||"");
-  const areas=broad?[location,"Ikeja","Yaba","Lekki","Victoria Island","Surulere","Gbagada","Magodo","Ajah","Ikorodu","Agege"]:[location];
-  const out=[]; const tasks=[];
-  for(const area of areas){
-    const ck=(industry+"|"+area+"|"+country).toLowerCase();
-    const hit=OSM_CACHE.get(ck);
-    if(hit&&Date.now()-hit.ts<3600000){ for(const l of hit.leads){const k=leadNormKey(l); if(l.name&&!exclude.has(k)){out.push(l);exclude.add(k);if(out.length>=need)return out.slice(0,need);} } continue; }
-    for(const u of urls){
-      tasks.push((async()=>{
-        try{
-          const r=await fetch(u+"/api/v1/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:osmCategory(industry),city:area,country:({ng:"Nigeria",gh:"Ghana",ke:"Kenya",za:"South Africa",us:"United States",gb:"United Kingdom"})[country]||null}),signal:AbortSignal.timeout(4000)});
-          if(!r.ok)return [];
-          const arr=await r.json();
-          if(!Array.isArray(arr))return [];
-          const mapped=arr.filter(function(l){return l&&l.name;}).map(function(l){return {name:l.name,phone:l.phone||null,address:l.address||null,website:l.website||null,rating:null,reviews:null,type:l.category||null,email:l.email||null,facebook:l.facebook||null,instagram:l.instagram||null,whatsapp:l.whatsapp||null,source:"osm",phone_verified:false,phone_status:l.phone?"listed":"none"};});
-          OSM_CACHE.set(ck,{ts:Date.now(),leads:mapped});
-          return mapped;
-        }catch(e){return [];}
-      })());
-    }
-  }
-  const settled=await Promise.race([Promise.allSettled(tasks), new Promise(function(r){setTimeout(function(){r([]);},8000);})]);
-  if(Array.isArray(settled)){ for(const st of settled){ if(st.status==="fulfilled"){ for(const l of st.value){ const k=leadNormKey(l); if(!exclude.has(k)){out.push(l);exclude.add(k);if(out.length>=need)return out.slice(0,need);} } } } }
-  return out.slice(0,need);
-}
 app.post("/api/lead-finder", authMiddleware, async (req, res) => {
   trackEvent(req.user.id, 'lead_finder_searched'); checkAndTriggerActivation(req.user.id, 'lead_finder');
   try {
@@ -1269,7 +1221,6 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
     // AI quota incremented only on HasData success; pool/OSM/assist/import are free.
 
     const { service, location, context, filters } = req.body;
-    LAST_LF_DIAG = { ts: new Date().toISOString(), service: service, industry: req.body.industry, location: location };
     if(!service || !location) return res.status(400).json({ error: "Service and location required" });
 
     // Search HasData - rotate through all configured API keys.
@@ -1279,17 +1230,13 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
     // === COLLECTIVE MEMORY: serve from pool before spending upstream quota ===
     let poolLeads = null;
     const originalJson = res.json.bind(res);
-    res.json = async function(body){
+    res.json = function(body){
       try {
         if (poolLeads && body && body.success) body.source = "pool";
-        else if (body && body.success && Array.isArray(body.leads) && body.leads.length) { await poolUpsert(body.leads, req.body.industry || service, location, countryCode, "upstream"); await poolMarkServedKeys(req.user.id, body.leads); }
-        if (poolLeads && body && body.success) await poolMarkServedKeys(req.user.id, body.leads);
+        else if (body && body.success && Array.isArray(body.leads) && body.leads.length) poolUpsert(body.leads, req.body.industry || service, location, countryCode, "upstream");
         if (body && body.success && Array.isArray(body.leads)) {
           body.leads.forEach(function(l){ if(l){ l.phone_verified = false; l.phone_status = l.phone ? "listed" : "none"; if(!l.source) l.source = body.source || "upstream"; } });
           if (body.source === "fallback" || body.leads.some(function(l){ return l && l.source === "fallback"; })) body.attribution = "\u00a9 OpenStreetMap contributors";
-        }
-        if (body && body.success && Array.isArray(body.leads) && body.leads.length === 0 && hasDataSuccess) {
-          try { const qc = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY); await qc.rpc('increment_ai_usage', { p_user_id: req.user.id, p_increment: -1 }); LAST_LF_DIAG.refunded = true; console.log("quota refunded: 0 leads"); } catch(e){}
         }
       } catch(e){}
       return originalJson(body);
@@ -1301,19 +1248,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           await enrichContacts(body.leads);
           var _en = body.leads.filter(function(x){ return x && (x.email || (x.socials && Object.keys(x.socials).length) || (x.phones && x.phones.length)); }).length;
           console.log("enrich: leads=" + body.leads.length + " withContacts=" + _en);
-        }
-        if (body && body.success && Array.isArray(body.leads)) {
-          const seenK = await servedKeys(req.user.id);
-          const before = body.leads.length;
-          body.leads = body.leads.filter(function(l){ return l && !seenK.has(leadNormKey(l)); });
-          const need = 15 - body.leads.length;
-          if (need > 0) {
-            const extra = await supplementLeads(req.body.industry || service, location, countryCode, need, seenK);
-            if (extra.length) { body.leads = body.leads.concat(extra); body.source = (body.source === "pool") ? "mixed" : (body.source || "upstream"); body.attribution = "\u00a9 OpenStreetMap contributors"; }
-          }
-          if (req.body.service) body.leads.forEach(function(l){ if(l) l.message = offerMessage(l, req.body.service); });
-          LAST_LF_DIAG.novelty = { before: before, after: body.leads.length };
-          console.log("novelty: before=" + before + " after=" + body.leads.length);
+          for (const l of body.leads.slice(0,6)) { if(l && !l.phone && l.website){ const ph=await phoneFromSite(l.website); if(ph){ l.phone=ph; l.phone_status="listed"; l.phone_verified=false; } } }
         }
       } catch(e){ console.log("enrich error: " + ((e && e.message) || e)); }
       return prevJson(body);
@@ -1321,7 +1256,6 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
     try {
       const pool = await poolServe(req.user.id, req.body.industry || service, location, countryCode, filters, 15);
       if (pool && pool.enough && pool.leads.length) { poolLeads = pool.leads; poolRecordServed(req.user.id, poolLeads); }
-      LAST_LF_DIAG.pool = { served: poolLeads ? poolLeads.length : 0 };
     } catch (poolErr) { console.error("poolServe failed, falling upstream:", poolErr.message); }
 
     const hasDataKeys = [
@@ -1360,12 +1294,10 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
         serpText = testSerpText;
         mapsText = testMapsText;
         hasDataSuccess = true;
-        LAST_LF_DIAG.hasData = { ok: true, key: i + 1 };
 
         console.log(`Lead Finder HasData: key ${i + 1} succeeded.`);
         break;
       } catch (err) {
-        LAST_LF_DIAG.hasData = { ok: false, key: i + 1, error: err.message };
         console.error(`Lead Finder HasData: key ${i + 1} failed`, {
           serpStatus: testSerpRes ? testSerpRes.status : 'N/A',
           mapsStatus: testMapsRes ? testMapsRes.status : 'N/A',
@@ -1386,10 +1318,6 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
 
     // Do not silently turn HasData API errors into "No leads found".
     if (!poolLeads && !hasDataSuccess) {
-      if (quotaExhausted) {
-        const aq = encodeURIComponent((req.body.industry || service) + " " + location);
-        return res.json({ success: true, leads: [], usage: usage, limit: monthlyLimit, free_fallback: true, assist_urls: { google_maps: "https://www.google.com/maps/search/" + aq, bing: "https://www.bing.com/search?q=" + aq, google: "https://www.google.com/search?q=" + aq }, note: "Plan limit reached - free sources: collective pool when available, assisted searches, import." });
-      }
       const combinedError = (serpText + " " + mapsText).toLowerCase();
       
       // FALLBACK: Try our own Search API when HasData fails
@@ -1413,7 +1341,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
               city: location,
               country: ({ng:"Nigeria", gh:"Ghana", ke:"Kenya", za:"South Africa", us:"United States", gb:"United Kingdom"})[detectCountryCode(location)] || null
             }),
-            signal: AbortSignal.timeout(8000)
+            signal: AbortSignal.timeout(60000)
           });
           
           if (fallbackRes.ok) {
@@ -1430,7 +1358,6 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
         }
       }
       
-      LAST_LF_DIAG.fallback = { tried: searchApiUrls.length, success: fallbackSuccess, responded: fallbackResponded };
       if (!fallbackSuccess && fallbackResponded) {
         return res.json({ success: true, leads: [], usage: usage, limit: monthlyLimit, free_fallback: true });
       }
@@ -1446,6 +1373,12 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
         // Honor the "no website" filter in fallback mode (we have that data)
         if (filters && filters.no_site) fallbackLeads = fallbackLeads.filter(l => !l.website);
         // Map fallback leads to expected format
+        const nicheWords=(req.body.industry||service||"").toLowerCase().split(/[^a-z]+/).filter(function(w){return w.length>3;});
+        fallbackLeads = fallbackLeads.filter(function(l){
+          const hay=((l.type||"")+" "+(l.name||"")).toLowerCase();
+          const rel=nicheWords.some(function(w){return hay.includes(w);})||(l.phone&&l.address);
+          return rel&&(l.phone||l.address);
+        });
         fallbackLeads.sort((a, b) => leadQuality(b) - leadQuality(a));
         const allLeads = fallbackLeads.slice(0, 15).map(l => ({
           name: l.name,
@@ -5469,64 +5402,6 @@ app.get("/api/my-memory/export", authMiddleware, async (req,res)=>{
 });
 app.get('/api/ping', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 app.get('/api/debug-backends', (req, res) => res.json({ active: 'https://ai-business-90n6.onrender.com', note: 'Proxy removed — domain routes directly to active Render instance.' }));
-const PAIN_ANGLES=[
- {kw:["visibility","seo","marketing","social","content","instagram","brand"],pains:[["Invisible on search/Maps","Customers search and choose a competitor they can find","When someone searches your trade in your area, can they find you with complete info, recent photos and clear prices?"],["Posts don't convert","Attention without enquiries","Your work is visible but viewers can't tell services, prices or how to book - interest dies"],["Booking friction","Back-and-forth messages lose ready buyers","One booking link + a clear WhatsApp path turns interest into appointments"],["No repeat reminders","One-time visits instead of regulars","Remembering past clients and reminding them brings repeat revenue"]]},
- {kw:["web","website","landing"],pains:[["No site or an old one","Trust lost before first contact","A clean mobile page with services, prices and proof builds trust before they call"],["No prices/services online","Ready buyers bounce","Clear service + price pages stop the back-and-forth"],["No booking/contact path","Interest leaks","One tap to book or WhatsApp captures the enquiry"],["Slow/broken on mobile","Most visitors leave","Fast mobile pages keep the customers you already earned"]]},
- {kw:["bookkeep","account","tax","finance"],pains:[["Mixed personal/business money","No idea what's profit","Separate records show true profit per service"],["Unpaid invoices","Cash stuck outside","Polite tracked reminders get invoices paid"],["No expense records","Tax surprises","Simple logs prevent end-year shocks"],["Pricing by guess","Undercharging","Cost-plus pricing protects margin"]]},
- {kw:["clean","fumig","hygiene"],pains:[["Hygiene complaints","Reputation risk","Scheduled, checklist-based cleaning prevents complaints"],["Staff time wasted","Owners doing admin","Job records + reminders free the owner"],["No scheduled contracts","One-off jobs only","Recurring contracts stabilise income"],["No proof of work","Disputes","Before/after photos + reports settle disputes"]]},
- {kw:["logist","deliver","dispatch"],pains:[["Late deliveries","Customers leave","Route + schedule discipline cuts lateness"],["Lost orders","Revenue leaks","One order ledger stops lost jobs"],["No tracking","Support overload","Status updates reduce 'where is my order?' messages"],["No repeat corporate clients","Feast or famine","Contract reminders turn one-offs into retainers"]]}
-];
-const PAIN_Q={
- visibility:["When someone searches your trade nearby, can they find you with complete info, photos and prices?","Do your posts tell viewers your services, prices and how to book?","Can a ready customer book in one tap?","Do past clients get reminded to return?"],
- web:["Does your site load fast on mobile with services and prices?","Can a visitor book or WhatsApp in one tap?","Does your site show recent work and proof?","Do past clients get reminded to return?"],
- bookkeep:["Do you know your true profit per service?","Are invoices tracked and chased politely?","Are expenses logged for tax?","Is pricing cost-plus rather than guess?"],
- clean:["Are cleaning jobs scheduled with checklists and proof?","Do contracts recur monthly?","Is before/after documented?","Do clients get reminder visits?"],
- logist:["Are deliveries on schedule with status updates?","Is every order in one ledger?","Do corporate clients get contract reminders?","Are lost orders tracked?"],
- default:["Can customers find you with complete info and prices?","Do your posts explain services, prices and next step?","Can a ready customer book in one tap?","Do past clients get reminded to return?"]
-};
-const PAIN_BENEFIT={
- visibility:"put complete info, recent photos and clear prices where customers search, add a booking link, and remind past clients to return",
- web:"build a fast mobile page with services, prices, proof and one-tap booking",
- bookkeep:"separate records, tracked invoices and cost-plus pricing so you know your profit",
- clean:"scheduled checklist cleaning with before/after proof and recurring contracts",
- logist:"one order ledger with status updates and contract reminders",
- default:"make you easy to find, clear to understand and easy to book, then remember your customers"
-};
-function catKey(service){
-  const sv=(service||"").toLowerCase();
-  const hit=PAIN_ANGLES.find(function(p){return p.kw.some(function(k){return sv.includes(k);});});
-  if(!hit)return "default";
-  const k=hit.kw[0];
-  if(["visibility","seo","marketing","social","content","instagram","brand"].includes(k))return "visibility";
-  if(["web","website","landing"].includes(k))return "web";
-  if(["bookkeep","account","tax","finance"].includes(k))return "bookkeep";
-  if(["clean","fumig","hygiene"].includes(k))return "clean";
-  if(["logist","deliver","dispatch"].includes(k))return "logist";
-  return "default";
-}
-function offerMessage(lead, service){
-  const name=lead.name||"there";
-  let obs;
-  if(!lead.website) obs="I noticed your business has no website yet";
-  else if((lead.reviews||0)<10) obs="your listing is new with few reviews";
-  else if(lead.rating) obs="your "+lead.rating+" rating across "+(lead.reviews||0)+" reviews shows real demand";
-  else obs="your business is active in your area";
-  const cat=catKey(service);
-  const qs=PAIN_Q[cat]||PAIN_Q.default;
-  let pick=[0,1];
-  if(!lead.website)pick=[0,2];
-  else if((lead.reviews||0)>=50)pick=[0,3];
-  const benefit=PAIN_BENEFIT[cat]||PAIN_BENEFIT.default;
-  return "Hi "+name+", "+obs+". "+qs[pick[0]]+" "+qs[pick[1]]+" That is exactly what "+(service||"our service")+" fixes: we "+benefit+". Can I show you a 2-minute example?";
-}
-app.post("/api/pain-angles", authMiddleware, async (req,res)=>{
-  const {service,niche,location}=req.body||{};
-  const sv=(service||"").toLowerCase();
-  const hit=PAIN_ANGLES.find(function(p){return p.kw.some(function(k){return sv.includes(k);});});
-  const pains=(hit?hit.pains:[["Hard to discover","Customers choose whoever they find","Make the business easy to find and understand"],["Unclear offer","Interest doesn't convert","State services, prices and next step plainly"],["Contact friction","Ready buyers leak","One clear contact/booking path"],["No retention","One-time customers","Remember and remind past clients"]]);
-  res.json({success:true, service:service, niche:niche, pains:pains.map(function(p){return {pain:p[0],cost:p[1],hook:p[2]};}), note:"Pains derive from YOUR offer + target niche. Different offer = different pains."});
-});
-app.get("/api/diag/leadfinder", authMiddleware, (req,res)=>res.json({success:true, diag: LAST_LF_DIAG}));
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
