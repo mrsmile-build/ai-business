@@ -1188,6 +1188,32 @@ async function poolRecordServed(userId, leads){
     if (rows.length) await pc.from("lead_pool_served").upsert(rows, { onConflict: "user_id,lead_id" });
   } catch(e){}
 }
+function leadNormKey(l){ return ((l.name||"")+"|"+(l.address||l.phone||"")).toLowerCase().replace(/[^a-z0-9|]/g,"").slice(0,90); }
+async function overpassDirect(industry, location, need, exclude){
+  try{
+    const g=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(location),{headers:{"User-Agent":"ai-business-leadfinder/1.0"},signal:AbortSignal.timeout(6000)});
+    if(!g.ok)return [];
+    const gj=await g.json(); if(!gj.length)return [];
+    const lat=gj[0].lat, lon=gj[0].lon;
+    const AMEN=["restaurant","fast_food","cafe","coffee_shop","bar","pub","hotel","guest_house","clinic","doctors","hospital","pharmacy","bank","school","kindergarten","place_of_worship","fitness_centre","gym"];
+    const OFF=["estate_agent","office","company"];
+    const sel=osmCategory(industry).split(",").map(function(c){
+      const key=AMEN.includes(c)?"amenity":(OFF.includes(c)?"office":"shop");
+      return 'node["'+key+'"="'+c+'"](around 12000,'+lat+','+lon+');';
+    }).join("");
+    const q="[out:json][timeout:20];("+sel+");out body 60;";
+    const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),signal:AbortSignal.timeout(12000)});
+    if(!r.ok)return [];
+    const j=await r.json(); const out=[];
+    for(const el of (j.elements||[])){
+      const t=el.tags||{}; if(!t.name)continue;
+      const ph=t.phone||t["contact:phone"]||null;
+      const l={name:t.name,phone:ph,address:[t["addr:street"],t["addr:city"]].filter(Boolean).join(", ")||null,website:t.website||t["contact:website"]||null,rating:null,reviews:null,type:t.shop||t.amenity||t.office||null,email:t.email||null,facebook:null,instagram:null,whatsapp:null,source:"osm",phone_verified:false,phone_status:ph?"listed":"none"};
+      const k=leadNormKey(l); if(!exclude.has(k)){out.push(l);exclude.add(k);if(out.length>=need)break;}
+    }
+    return out;
+  }catch(e){return [];}
+}
 async function phoneFromSite(u){
   try{ const r=await fetch(u,{signal:AbortSignal.timeout(4000),headers:{"User-Agent":"Mozilla/5.0"}}); if(!r.ok)return null; const t=await r.text(); const m=t.match(/(?:\+?234|0)[789][01]\d{8}/); return m?m[0]:null; }catch(e){return null;}
 }
@@ -1249,6 +1275,12 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           var _en = body.leads.filter(function(x){ return x && (x.email || (x.socials && Object.keys(x.socials).length) || (x.phones && x.phones.length)); }).length;
           console.log("enrich: leads=" + body.leads.length + " withContacts=" + _en);
           for (const l of body.leads.slice(0,6)) { if(l && !l.phone && l.website){ const ph=await phoneFromSite(l.website); if(ph){ l.phone=ph; l.phone_status="listed"; l.phone_verified=false; } } }
+          if (body.leads.length < 15) {
+            const ex=new Set(body.leads.map(leadNormKey));
+            const extra=await overpassDirect(req.body.industry||service, location, 15-body.leads.length, ex);
+            for(const l of extra){ body.leads.push(l); }
+            if(extra.length) body.attribution="\u00a9 OpenStreetMap contributors";
+          }
         }
       } catch(e){ console.log("enrich error: " + ((e && e.message) || e)); }
       return prevJson(body);
@@ -1373,12 +1405,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
         // Honor the "no website" filter in fallback mode (we have that data)
         if (filters && filters.no_site) fallbackLeads = fallbackLeads.filter(l => !l.website);
         // Map fallback leads to expected format
-        const nicheWords=(req.body.industry||service||"").toLowerCase().split(/[^a-z]+/).filter(function(w){return w.length>3;});
-        fallbackLeads = fallbackLeads.filter(function(l){
-          const hay=((l.type||"")+" "+(l.name||"")).toLowerCase();
-          const rel=nicheWords.some(function(w){return hay.includes(w);})||(l.phone&&l.address);
-          return rel&&(l.phone||l.address);
-        });
+        fallbackLeads = fallbackLeads.filter(function(l){ return (l.phone||l.address); });
         fallbackLeads.sort((a, b) => leadQuality(b) - leadQuality(a));
         const allLeads = fallbackLeads.slice(0, 15).map(l => ({
           name: l.name,
