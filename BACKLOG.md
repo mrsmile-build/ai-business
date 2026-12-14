@@ -144,3 +144,4 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Differentiation ladder: no presence->create; present->audit+close gaps; then convert+remember (booking/reviews/follow-up/recovered report). Presence is commodity; outcome is the product.
 - Glow v2 milestone 1 DONE in place: trust fixes (no testimonials, agency identity), logo, about/work/insights/faq/contact, 9 posts, GBP before/after, journey+retention, blog+1 full article. Next: 3 promo variations + 2 video storyboards as files; personalised per-client proposal swap.
 - Client send sequence: intro + genuine observation -> ask permission -> send demo URL + portfolio PDF + one line what to look at -> mini-audit of their actual business. Never send bare URL cold.
+- Glow photos: 8 legal images (hero + 6 services + work) into public/glow-atelier/assets/ then run wiring script. Sources: own shots / licensed stock / client-permissioned only.
