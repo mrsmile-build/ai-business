@@ -138,3 +138,5 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - Salon test niche (NOT permanent): 20 established/premium salons; one-time presence-improvement first offer; track replies/problem-recognition/interest/ability-to-pay/sales. Four pillars: visibility/content/bookings/retention -> Health+Visibility/Moments/booking/follow-up+proof.
 - Offer-aware pains: integrate /api/pain-angles into lead-finder auto-drafts (next).
 - MOAT P0: lead_events append-only + relations + audit (SQL below). P1 learned voice from recovered-revenue. P2 permanent living links. P3 RLS+security page+no-train promise. P4 collective benchmarks. P5 team roles.
+- AI code/site editor: POSSIBLE but NOT now as public sandboxed code-runner (security+cost+focus). Safe middle later (gated): site-brief -> template+AI one-page draft, static output, no user code execution (extends My Page). Meanwhile use v0/Bolt/Cursor ourselves for client delivery.
+- Glow Atelier concept demo live at /glow-atelier/ (fictional, labelled); pitch asset for salon niche.
