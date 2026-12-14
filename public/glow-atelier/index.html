@@ -31,6 +31,7 @@ footer{padding:35px 7%;background:var(--ink);color:white;text-align:center}foote
 @media(max-width:700px){header{align-items:flex-start;flex-direction:column}nav a{margin:0 12px 0 0}.hero,.booking{grid-template-columns:1fr}.visual{min-height:240px}.grid,.services,.gallery{grid-template-columns:1fr 1fr}section{padding:48px 6%}}
 @media(max-width:440px){.grid,.services,.gallery{grid-template-columns:1fr}.hero{padding:52px 6%}}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is The Glow Atelier a real salon?","acceptedAnswer":{"@type":"Answer","text":"No. It is a fictional concept demonstration of a digital visibility and customer-journey approach."}},{"@type":"Question","name":"Does the demo booking form send data?","acceptedAnswer":{"@type":"Answer","text":"No. It previews the journey only; nothing is sent or stored."}}]}</script>
 </head>
 <body>
 <div class="notice">CONCEPT DEMONSTRATION · FICTIONAL SALON BRAND · NOT A REAL BUSINESS</div>
@@ -42,7 +43,7 @@ footer{padding:35px 7%;background:var(--ink);color:white;text-align:center}foote
 <p>A welcoming salon concept for thoughtful beauty care. Explore our sample services, see how a clear online presence can guide customers, and try the demonstration booking journey.</p>
 <a class="btn" href="#booking">Request an appointment</a><a class="btn alt" href="#services">Explore services</a>
 <div style="margin-top:20px"><span class="pill">Lekki, Lagos · Concept location</span><span class="pill">By appointment</span></div></div>
-<div class="visual">Your beauty.<br>Your moment.</div>
+<div class="visual"><svg width="150" height="150" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="50" cy="38" r="24"/><path d="M50 62v20M38 82h24"/><path d="M30 30c6-10 34-10 40 0"/><path d="M42 34v10M50 32v12M58 34v10"/></svg><div>Your beauty.<br>Your moment.</div></div>
 </section>
 <section id="experience"><div class="center"><div class="eyebrow">The customer journey</div><h2>From discovery to their next visit.</h2><p>This concept shows how a salon can make it easier for customers to find information, understand services, make enquiries and stay connected.</p></div>
 <div class="grid">
@@ -61,7 +62,8 @@ footer{padding:35px 7%;background:var(--ink);color:white;text-align:center}foote
 <div class="service"><h3>Beauty packages</h3><p>Selected combinations for a little extra care.</p><span class="small">Sample price: confirmed on enquiry</span></div>
 </div></section>
 <section><div class="center"><div class="eyebrow">Content examples</div><h2>Show the value, not just the service.</h2><p>These are sample content themes a salon could adapt using its own genuine photos, staff, work and offers.</p></div>
-<div class="gallery"><div class="tile">Service spotlight</div><div class="tile">Meet the team</div><div class="tile">Care tips & offers</div></div></section>
+<div class="gallery"><div class="tile"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" style="position:absolute;top:14px;left:14px" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c2-5 14-5 16 0"/></svg>Service spotlight</div><div class="tile"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" style="position:absolute;top:14px;left:14px" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c1.5-4 8-4 10 0M13 19c1.5-4 8-4 10 0"/></svg>Meet the team</div><div class="tile"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" style="position:absolute;top:14px;left:14px" aria-hidden="true"><path d="M12 3l2.5 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.5z"/></svg>Care tips & offers</div></div></section>
+<section><div class="center"><div class="eyebrow">Sample social proof</div><h2>What clients say (illustrative).</h2><p>Placeholder testimonials for the concept. A real salon would publish only genuine, permissioned reviews.</p></div><div class="grid"><div class="card"><p>"Booked in two taps. No back-and-forth."</p><span class="small">- Sample client A</span></div><div class="card"><p>"They remembered my last visit and my shade."</p><span class="small">- Sample client B</span></div><div class="card"><p>"Clear prices before I came. No surprises."</p><span class="small">- Sample client C</span></div></div></section>
 <section class="booking" id="booking"><div><div class="eyebrow">Simple enquiry journey</div><h2>Let's plan your visit.</h2><p>Use this sample form to see how an appointment request could work. This demo does not send or store information. A real booking flow would connect to the salon's approved phone, email or booking system.</p><p class="small">Concept location: Lekki, Lagos · Contact details intentionally omitted because this is not a real business.</p></div>
 <form onsubmit="event.preventDefault();document.getElementById('form-notice').textContent='Demo only: your sample request was not sent or saved.';document.getElementById('form-notice').style.display='block'">
 <input required placeholder="Your name" aria-label="Your name"><input required type="tel" placeholder="Phone number" aria-label="Phone number">
@@ -70,4 +72,6 @@ footer{padding:35px 7%;background:var(--ink);color:white;text-align:center}foote
 <button class="btn" type="submit">Preview appointment request</button><div id="form-notice" class="small" style="display:none" role="status"></div></form></section>
 </main>
 <footer><div class="brand">The Glow Atelier</div><p>Concept demonstration created to showcase a digital visibility and customer journey approach.</p><p>Fictional brand · Illustrative services and prices · No real bookings accepted</p><p>Demo built with <a href="https://www.ai-business.com.ng" style="color:#d5b9a4">AI Business</a> · <a href="/demo-kit.html" style="color:#d5b9a4">see the 60-second demo kit</a></p></footer>
+<style>.stickybar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:1px;background:var(--line);z-index:50}.stickybar a{flex:1;text-align:center;padding:13px 8px;background:var(--ink);color:#fff;text-decoration:none;font-size:13px}.stickybar a.alt{background:var(--gold)}@media(min-width:701px){.stickybar{display:none}}body{padding-bottom:52px}</style>
+<div class="stickybar"><a href="#booking">Book a visit</a><a class="alt" href="#services">See services</a></div>
 </body></html>

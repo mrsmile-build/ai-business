@@ -140,3 +140,5 @@ Rule: nothing in NEXT or GATED gets built while NOW is open or paying customers 
 - MOAT P0: lead_events append-only + relations + audit (SQL below). P1 learned voice from recovered-revenue. P2 permanent living links. P3 RLS+security page+no-train promise. P4 collective benchmarks. P5 team roles.
 - AI code/site editor: POSSIBLE but NOT now as public sandboxed code-runner (security+cost+focus). Safe middle later (gated): site-brief -> template+AI one-page draft, static output, no user code execution (extends My Page). Meanwhile use v0/Bolt/Cursor ourselves for client delivery.
 - Glow Atelier concept demo live at /glow-atelier/ (fictional, labelled); pitch asset for salon niche.
+- Client-site modern checklist: sticky book/call/WhatsApp, click-to-call, prices, reviews, gallery, FAQ+LocalBusiness schema, fast mobile, analytics; AI-assisted enquiry widget (capture+draft+approve, NOT autonomous) gated.
+- Differentiation ladder: no presence->create; present->audit+close gaps; then convert+remember (booking/reviews/follow-up/recovered report). Presence is commodity; outcome is the product.
