@@ -5429,6 +5429,22 @@ app.get("/api/my-memory/export", authMiddleware, async (req,res)=>{
 });
 app.get('/api/ping', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 app.get('/api/debug-backends', (req, res) => res.json({ active: 'https://ai-business-90n6.onrender.com', note: 'Proxy removed — domain routes directly to active Render instance.' }));
+app.post("/api/track/outbound", authMiddleware, async (req,res)=>{
+  const kind=String((req.body||{}).kind||"");
+  if(!["dm_sent","call","meeting_booked","reply_received"].includes(kind)) return res.status(400).json({success:false,error:"bad kind"});
+  try{ await supabase.from("lead_events").insert({user_id:req.user.id, lead_id:(req.body&&req.body.lead_id)||null, kind, payload:{}}); res.json({success:true}); }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.get("/api/outbound-pulse", authMiddleware, async (req,res)=>{
+  try{
+    const start=new Date(); start.setDate(1); start.setHours(0,0,0,0);
+    const {data}=await supabase.from("lead_events").select("kind,created_at").eq("user_id",req.user.id).gte("created_at",start.toISOString());
+    const c={dm_sent:0,call:0,meeting_booked:0,reply_received:0};
+    (data||[]).forEach(function(r){ if(c[r.kind]!==undefined) c[r.kind]++; });
+    let booked=0;
+    try{ const b=await supabase.from("bookings").select("id,created_at").eq("user_id",req.user.id).gte("created_at",start.toISOString()); booked=(b.data||[]).length; }catch(e){}
+    res.json({success:true, dm_sent:c.dm_sent, call:c.call, meeting_booked:c.meeting_booked, reply_received:c.reply_received, bookings:booked});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
