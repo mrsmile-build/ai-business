@@ -5445,6 +5445,35 @@ app.get("/api/outbound-pulse", authMiddleware, async (req,res)=>{
     res.json({success:true, dm_sent:c.dm_sent, call:c.call, meeting_booked:c.meeting_booked, reply_received:c.reply_received, bookings:booked});
   }catch(e){res.status(500).json({success:false,error:e.message});}
 });
+app.get("/api/page-listing-optin", authMiddleware, async (req,res)=>{
+  try{
+    const b=await supabase.from("biz_pages").select("slug").eq("user_id",req.user.id).single();
+    const slug=b.data&&b.data.slug;
+    if(!slug) return res.json({success:true, slug:null, optin:false, layers:{seo:true,aeo:true,geo:true}});
+    const l=await supabase.from("page_listings").select("optin,layers").eq("user_id",req.user.id).eq("slug",slug).maybeSingle();
+    res.json({success:true, slug, optin:!!(l.data&&l.data.optin), layers:(l.data&&l.data.layers)||{seo:true,aeo:true,geo:true}});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.post("/api/page-listing-optin", authMiddleware, async (req,res)=>{
+  try{
+    const b=await supabase.from("biz_pages").select("slug").eq("user_id",req.user.id).single();
+    const slug=b.data&&b.data.slug; if(!slug) return res.status(400).json({success:false,error:"create your business page first"});
+    const optin=!!(req.body&&req.body.optin);
+    const layers=(req.body&&req.body.layers)||{seo:true,aeo:true,geo:true};
+    const r=await supabase.from("page_listings").upsert({user_id:req.user.id, slug, optin, layers, updated_at:new Date().toISOString()}, {onConflict:"user_id,slug"});
+    if(r.error) throw r.error;
+    res.json({success:true, slug, optin});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.get("/api/public-listed-pages", async (req,res)=>{
+  try{
+    const l=await supabase.from("page_listings").select("slug").eq("optin",true);
+    const slugs=(l.data||[]).map(function(x){return x.slug;});
+    if(!slugs.length) return res.json({success:true, pages:[]});
+    const b=await supabase.from("biz_pages").select("slug,business_name").in("slug",slugs);
+    res.json({success:true, pages:(b.data||[]).map(function(p){return {slug:p.slug, name:p.business_name||p.slug};})});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
