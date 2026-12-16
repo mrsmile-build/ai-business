@@ -4774,8 +4774,8 @@ async function renderBizPage(){
             </div>
             <div style="background:#1e293b;padding:12px;border-radius:8px;margin-bottom:8px">
               <p style="margin:0 0 6px;font-size:11px;color:#94a3b8">Bio text (copy this):</p>
-              <div style="background:#0b1220;padding:8px;border-radius:6px;font-size:11px;color:#cbd5e1;line-height:1.5">Book appointments with ${p.business_name}. Click the link to schedule online.</div>
-              <button onclick="navigator.clipboard.writeText('Book appointments with ${p.business_name}. Click the link to schedule online. ' + '${bizUrl}').then(()=>alert('Bio text copied!'))" style="margin-top:8px;padding:6px 12px;background:#334155;color:white;border:none;border-radius:6px;cursor:pointer;font-size:11px">Copy Bio Text</button>
+              <div style="background:#0b1220;padding:8px;border-radius:6px;font-size:11px;color:#cbd5e1;line-height:1.5">Book appointments with ${p.business_name || "this business"}. Click the link to schedule online.</div>
+              <button onclick="navigator.clipboard.writeText('Book appointments with ${p.business_name || "this business"}. Click the link to schedule online. ' + '${bizUrl}').then(()=>alert('Bio text copied!'))" style="margin-top:8px;padding:6px 12px;background:#334155;color:white;border:none;border-radius:6px;cursor:pointer;font-size:11px">Copy Bio Text</button>
             </div>
             <div style="background:#1e293b;padding:12px;border-radius:8px">
               <p style="margin:0 0 8px;font-size:11px;color:#94a3b8">Share checklist:</p>
