@@ -3,7 +3,8 @@
  function H(){return {'Authorization':'Bearer '+tok(),'Content-Type':'application/json'};}
  function card(){
    if(document.getElementById('listing_optin_card'))return;
-   var v=document.getElementById('view'); if(!v)return;
+   var saveBtn=null; document.querySelectorAll('button').forEach(function(b){ if(/save and publish/i.test(b.textContent||'')) saveBtn=b; });
+   var v=document.getElementById('view')||document.querySelector('main')||((saveBtn&&saveBtn.closest('.card'))?saveBtn.closest('.card').parentElement:null)||document.body;
    var el=document.createElement('div'); el.id='listing_optin_card'; el.className='card'; el.style.cssText='margin-top:12px';
    el.innerHTML='<p style="margin:0 0 6px;font-size:13px;font-weight:700;color:#e2e8f0">Discovery opt-in</p>'
     +'<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#cbd5e1"><input type="checkbox" id="lo_optin" style="width:auto"> List my page in the public directory + SEO/AEO/GEO treatment</label>'
