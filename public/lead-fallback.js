@@ -28,5 +28,14 @@
    fetch('/api/leads/import',{method:'POST',headers:H(),body:JSON.stringify({rows:rows})}).then(function(r){return r.json();}).then(function(d){document.getElementById('lf_import_msg').textContent=d.success?('Added '+d.added+', skipped '+d.skipped+' - saved to Leads'):(d.error||'failed');});
   };
  }
- var mo=new MutationObserver(function(){panel();});mo.observe(document.body,{childList:true,subtree:true});
+ function hint(){
+   var el=document.getElementById('lf_location'); if(!el)return;
+   var v=(el.value||'').toLowerCase().trim();
+   var broad=['nigeria','africa','america','asia','europe','ghana','kenya','united states','canada','united kingdom','lagos state','kano','rivers','oyo','enugu','kaduna'].indexOf(v)>-1;
+   var h=document.getElementById('lf_geo_hint');
+   if(broad&&!h){ h=document.createElement('p'); h.id='lf_geo_hint'; h.style.cssText='font-size:11px;color:#f59e0b;margin:4px 0 0'; h.textContent='Broad area: we scan major cities on free sources. Pick one city for the deepest results.'; el.parentElement.insertBefore(h, el.nextSibling); }
+   if(!broad&&h){ h.remove(); }
+ }
+ document.addEventListener('input',function(e){ if(e.target&&e.target.id==='lf_location') hint(); });
+ var mo=new MutationObserver(function(){panel();hint();});mo.observe(document.body,{childList:true,subtree:true});
 })();
