@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paid tasks (funded by clients) | AI Business</title>
+<meta name="description" content="AI Business paid tasks open only when a client package funds them. Join the talent waitlist, learn the proof standards, and see levels and payout rhythm.">
+<link rel="canonical" href="https://www.ai-business.com.ng/tasks.html">
+<meta property="og:title" content="Paid tasks (funded by clients) | AI Business"><meta property="og:description" content="No empty marketplace: tasks open when clients fund them. Waitlist + standards + levels."><meta property="og:type" content="website"><meta property="og:url" content="https://www.ai-business.com.ng/tasks.html"><meta property="og:image" content="https://www.ai-business.com.ng/og-cover.png">
+<style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:22px 16px 60px;max-width:820px;margin:auto;line-height:1.65}h1{font-size:26px}h2{font-size:18px;margin:24px 0 8px}p,li,td,th{font-size:14px;color:#cbd5e1}table{border-collapse:collapse;width:100%}td,th{border:1px solid #1e293b;padding:8px;text-align:left}input{width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box}button{padding:10px 16px;background:#3b82f6;color:#fff;border:0;border-radius:8px;cursor:pointer}.card{background:#111c2e;border:1px solid #1e293b;border-radius:12px;padding:14px;margin:10px 0}.sa{background:#111c2e;border:1px solid #334155;border-radius:10px;padding:12px}a{color:#60a5fa}.meta{font-size:12px;color:#64748b}</style>
+</head><body>
+<h1>Paid tasks 💼</h1>
+<div class="sa"><strong>Short answer:</strong> tasks open only when a paying client's package funds them. No funded order, no open task. Join the waitlist now; learn the standards below; get invited when work exists.</div>
+<h2>Open funded tasks</h2>
+<div id="board" class="card">Loading…</div>
+<h2>Join the talent waitlist</h2>
+<div class="card">
+<input id="w_name" placeholder="Full name"><input id="w_city" placeholder="City (e.g. Lagos)">
+<input id="w_skills" placeholder="Skills (sales, lead research, design, video, writing)">
+<input id="w_wa" placeholder="WhatsApp number"><input id="w_email" placeholder="Email (optional)">
+<button onclick="join()">Join waitlist</button><p id="w_msg" class="meta"></p>
+</div>
+<h2>Levels & payout rhythm</h2>
+<table><tr><th>Level</th><th>Ceiling</th><th>Reached when</th></tr>
+<tr><td>Trial</td><td>up to ₦5,000/week</td><td>free entry task approved</td></tr>
+<tr><td>Contractor</td><td>up to ₦20,000/week (₦5k–₦10k/task)</td><td>₦20,000 of approved work</td></tr></table>
+<p class="meta">Work approved by Wednesday is paid Friday; approved Thursday or later pays next Friday. Ceilings are not guarantees; pay follows approved output funded by clients.</p>
+<h2>Proof standards (how work passes)</h2>
+<ul>
+<li><strong>Sales conversations:</strong> log name, type, area, owner, WhatsApp, how reached, their need in their own words, service shown + price + code, registered Y/N; proof = their reply screenshot or shopfront photo (asked first) + number. New businesses only. Never offer anything free. Leave <em>official</em> AI Business contacts and the service link — never "message me".</li>
+<li><strong>Lead lists:</strong> 25–30 real local businesses with weak Google profiles (0–4 reviews, no photos or no phone); each row name/type/area/working phone/gap/Maps <em>place</em> link; deduped; viewer-access sheet.</li>
+<li><strong>Engagement:</strong> like + thoughtful comment + one share per client page; links as proof, screenshots only where links can't prove; no spam or invented activity.</li>
+<li><strong>Bug reports:</strong> 5 real issues with page link, device/browser, steps, expected vs actual, same-day screenshot.</li>
+</ul>
+<h2>Learn the work first (free)</h2>
+<p><a href="/resources/how-to-run-a-sales-conversation-that-gets-logged.html">Sales conversation logging</a> · <a href="/resources/how-to-build-a-verified-lead-list-of-businesses-with-weak-google-profiles.html">Verified weak-GBP lead lists</a> · <a href="/resources/how-to-spot-fake-earn-daily-task-apps-in-nigeria.html">Scam red flags</a></p>
+<p class="meta">We never charge to join and never pay for signups. Referral bonuses trigger only on approved paid work or paying customers.</p>
+<script>
+fetch('/api/tasks').then(r=>r.json()).then(function(d){
+  var el=document.getElementById('board');
+  if(!d.success){el.textContent='Could not load.';return;}
+  if(!d.tasks.length){el.innerHTML='<strong>No funded tasks open yet.</strong> Tasks appear here the moment a client package funds them. Join the waitlist above and practise with the free guides — you will be invited in order of readiness.';return;}
+  el.innerHTML=d.tasks.map(function(t){return '<div class="card"><strong>'+t.title+'</strong> ('+t.id+') · ₦'+t.pay_ngn+' · '+t.places+' places<p>'+t.brief+'</p><p class="meta">Proof: '+t.proof_standard+'</p><button onclick="claim(\''+t.id+'\')">Claim</button> <input id="p_'+t.id+'" placeholder="Proof link (viewer access)" style="width:60%;display:inline-block"><button onclick="submit(\''+t.id+'\')">Submit</button></div>';}).join('');
+});
+function claim(id){fetch('/api/tasks/'+id+'/claim',{method:'POST',headers:{'Authorization':'Bearer '+(localStorage.getItem('token')||''),'Content-Type':'application/json'}}).then(r=>r.json()).then(d=>alert(d.success?'Claimed':'Failed'));}
+function submit(id){fetch('/api/tasks/'+id+'/submit',{method:'POST',headers:{'Authorization':'Bearer '+(localStorage.getItem('token')||''),'Content-Type':'application/json'},body:JSON.stringify({proof_url:document.getElementById('p_'+id).value})}).then(r=>r.json()).then(d=>alert(d.success?'Submitted for review':'Failed'));}
+function join(){fetch('/api/talent-waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('w_name').value,city:document.getElementById('w_city').value,skills:document.getElementById('w_skills').value,whatsapp:document.getElementById('w_wa').value,email:document.getElementById('w_email').value})}).then(r=>r.json()).then(function(d){document.getElementById('w_msg').textContent=d.success?'You are on the bench. We invite in order of readiness when funded work exists.':(d.error||'failed');});}
+</script>
+</body></html>

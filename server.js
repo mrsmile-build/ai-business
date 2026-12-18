@@ -5474,6 +5474,24 @@ app.get("/api/public-listed-pages", async (req,res)=>{
     res.json({success:true, pages:(b.data||[]).map(function(p){return {slug:p.slug, name:p.business_name||p.slug};})});
   }catch(e){res.status(500).json({success:false,error:e.message});}
 });
+app.post("/api/talent-waitlist", async (req,res)=>{
+  try{
+    const b=req.body||{};
+    if(!b.name||!b.whatsapp) return res.status(400).json({success:false,error:"name and whatsapp required"});
+    const r=await supabase.from("talent_waitlist").insert({name:String(b.name).slice(0,80),city:String(b.city||"").slice(0,60),skills:String(b.skills||"").slice(0,200),whatsapp:String(b.whatsapp).slice(0,20),email:String(b.email||"").slice(0,120)});
+    if(r.error) throw r.error;
+    res.json({success:true});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.get("/api/tasks", async (req,res)=>{
+  try{ const r=await supabase.from("tasks").select("*").eq("status","open").not("funded_by","is",null).order("created_at",{ascending:false}); res.json({success:true,tasks:r.data||[]}); }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.post("/api/tasks/:id/claim", authMiddleware, async (req,res)=>{
+  try{ const r=await supabase.from("task_claims").upsert({task_id:req.params.id,user_id:req.user.id,status:"claimed"},{onConflict:"task_id,user_id"}); if(r.error) throw r.error; res.json({success:true}); }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.post("/api/tasks/:id/submit", authMiddleware, async (req,res)=>{
+  try{ const r=await supabase.from("task_claims").update({proof_url:String((req.body||{}).proof_url||"").slice(0,300),status:"submitted"}).eq("task_id",req.params.id).eq("user_id",req.user.id); if(r.error) throw r.error; res.json({success:true}); }catch(e){res.status(500).json({success:false,error:e.message});}
+});
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
