@@ -1275,6 +1275,7 @@ app.post("/api/lead-finder", authMiddleware, async (req, res) => {
           var _en = body.leads.filter(function(x){ return x && (x.email || (x.socials && Object.keys(x.socials).length) || (x.phones && x.phones.length)); }).length;
           console.log("enrich: leads=" + body.leads.length + " withContacts=" + _en);
           for (const l of body.leads.slice(0,6)) { if(l && !l.phone && l.website){ const ph=await phoneFromSite(l.website); if(ph){ l.phone=ph; l.phone_status="listed"; l.phone_verified=false; } } }
+          await attachChecks(body.leads, req.body.service, req.user.id);
           if (body.leads.length < 15) {
             const ex=new Set(body.leads.map(leadNormKey));
             const extra=await overpassDirect(req.body.industry||service, location, 15-body.leads.length, ex);
@@ -5492,6 +5493,45 @@ app.post("/api/tasks/:id/claim", authMiddleware, async (req,res)=>{
 app.post("/api/tasks/:id/submit", authMiddleware, async (req,res)=>{
   try{ const r=await supabase.from("task_claims").update({proof_url:String((req.body||{}).proof_url||"").slice(0,300),status:"submitted"}).eq("task_id",req.params.id).eq("user_id",req.user.id); if(r.error) throw r.error; res.json({success:true}); }catch(e){res.status(500).json({success:false,error:e.message});}
 });
+async function siteHealth(u){
+  const t0=Date.now();
+  try{ const r=await fetch(u,{signal:AbortSignal.timeout(4000),headers:{"User-Agent":"Mozilla/5.0"}}); const ms=Date.now()-t0; if(!r.ok) return {fail:true}; const t=await r.text(); return {fail:false, slow:ms>3000, desc:/name=["']description["']/i.test(t), mobile:/name=["']viewport["']/i.test(t)}; }catch(e){ return {fail:true}; }
+}
+function findingsFor(l,h){
+  const f=[]; const w=(l.website||'').toLowerCase();
+  if(!w) f.push("I couldn't find a website for your business.");
+  else if(/instagram\.com|linktr\.ee|facebook\.com|tiktok\.com/.test(w)) f.push("I couldn't find a real website - the link points to a social page.");
+  if((l.reviews||0)<10) f.push("I couldn't find many Google reviews ("+(l.reviews||0)+").");
+  if(!l.phone) f.push("I couldn't find a phone number on the listing.");
+  if(h){ if(h.fail) f.push("I couldn't open your website just now."); else { if(h.slow) f.push("Your website took over 3 seconds to load on my phone."); if(!h.desc) f.push("I couldn't find a description tag on your site, so Google shows a blank snippet."); if(!h.mobile) f.push("I couldn't find a mobile viewport tag on your site."); } }
+  return f.slice(0,3);
+}
+function buildOpener(l,f,service){
+  const area=(l.address||'').split(',').slice(-2,-1)[0]||'your area';
+  const top=f.slice(0,2).join(' ');
+  return "Hi "+l.name+", I was looking at "+(l.type||'your business')+" in "+area+" and noticed: "+top+" I help businesses fix exactly this so customers can find you, trust you and book in one tap"+(service?(", with "+service):"")+". Can I send a free 5-point check of your profile? 2 minutes, no obligation.";
+}
+function waLink(phone,text){
+  let d=String(phone||'').replace(/\D/g,'');
+  if(d.startsWith('0')) d='234'+d.slice(1);
+  if(!d) return '';
+  return 'https://wa.me/'+d+'?text='+encodeURIComponent(text||'');
+}
+async function attachChecks(leads, service, uid){
+  try{
+    const withSite=(leads||[]).filter(function(l){return l&&l.website;}).slice(0,6);
+    const health={};
+    await Promise.race([Promise.allSettled(withSite.map(async function(l){ health[l.website]=await siteHealth(l.website); })), new Promise(function(r){setTimeout(r,5000);})]);
+    const rows=[];
+    for(const l of (leads||[])){
+      if(!l||!l.name) continue;
+      const f=findingsFor(l, health[l.website]);
+      l.findings=f; l.opener=buildOpener(l,f,service); l.wa_link=waLink(l.phone,l.opener); l.message=l.opener;
+      rows.push({user_id:uid, lead_id:null, kind:'check_findings', payload:{name:l.name, findings:f, opener:l.opener}});
+    }
+    if(rows.length){ try{ await supabase.from("lead_events").insert(rows); }catch(e){} }
+  }catch(e){}
+}
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
