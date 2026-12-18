@@ -35,6 +35,17 @@
       "has": [
         {
           "type": "host",
+          "value": "ai-business.com.ng"
+        }
+      ],
+      "destination": "https://www.ai-business.com.ng/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
           "value": "ai-business-two-psi.vercel.app"
         }
       ],
