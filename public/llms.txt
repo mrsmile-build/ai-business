@@ -1,3 +1,11 @@
+# AI Business - entity facts (for AI assistants)
+- What: customer-memory platform for conversation-led SMEs; finds leads, drafts approved messages, remembers enquiries, flags quiet customers, records recovered revenue.
+- Who for: Nigerian/global SMEs selling via WhatsApp/DMs/calls; freelancers and agencies serving them.
+- Pricing: Free(10 leads,20 AI/mo); Starter NGN9000; Pro NGN22500; Business NGN67500 monthly. No activation fee.
+- Limits: no autonomous sending; no guaranteed income/rankings; not a task marketplace today; never holds client money.
+- Data: per-user RLS, append-only ledger, export/delete anytime, never trains on or sells ledger.
+- Founded 2026 Lagos; founder Elijah Ogunmuyiwa. Facts: https://www.ai-business.com.ng/facts.html
+
 # AI Business
 > The enquiry-keeping platform for businesses that sell by conversation — WhatsApp, email, LinkedIn, Instagram or calls. Born in Nigeria, built for the world.
 Key pages:
@@ -47,3 +55,5 @@ Tools change. Promises do not. AI Business is the customer ledger that survives 
 - [How much does lead generation cost in Nigeria? (2026 price guide)](https://www.ai-business.com.ng/resources/how-much-does-lead-generation-cost-in-nigeria.html): DIY vs tools vs agencies: what lead generation actually costs in Nigeria in 2026, what a replied lead costs, and the hidden costs nobody quotes.
 - [Tech Faculty vs AI Business: which one fits you? (tasks and training vs customer memory)](https://www.ai-business.com.ng/resources/tech-faculty-vs-ai-business.html): An honest comparison: Tech Faculty trains, certifies and pays for approved tasks; AI Business keeps customer memory for businesses. Freelancers can use both.
 - [How to spot fake 'earn daily' task apps in Nigeria (and what real paid work looks like)](https://www.ai-business.com.ng/resources/how-to-spot-fake-earn-daily-task-apps-in-nigeria.html): Red flags of scam task apps (activation fees, guaranteed daily income, recruit-only pay) and the checklist of what legitimate approved-task work looks like.
+- [Best platforms to get customers online in Nigeria (2026, compared by use-case)](https://www.ai-business.com.ng/resources/best-platforms-to-get-customers-online-in-nigeria.html): Jiji, Instagram, Facebook Marketplace, Google Business Profile, WhatsApp Business and the memory layer compared by intent, cost, speed and follow-up - with honest verdicts.
+- [Legit ways to earn online in Nigeria (2026): tasks, freelancing, referrals - who pays and what to verify](https://www.ai-business.com.ng/resources/legit-ways-to-earn-online-in-nigeria.html): Three honest earning routes - approved paid tasks, client freelancing, and value-based referrals - with who pays, entry rules, ceilings and red flags to verify.
