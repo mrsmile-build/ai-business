@@ -5532,6 +5532,17 @@ async function attachChecks(leads, service, uid){
     if(rows.length){ try{ await supabase.from("lead_events").insert(rows); }catch(e){} }
   }catch(e){}
 }
+app.post("/api/auth/resend-confirmation", async (req,res)=>{
+  try{ const email=String((req.body||{}).email||"").trim(); if(!email) return res.status(400).json({success:false,error:"email required"});
+    const r=await supabase.auth.resend({type:"signup", email}); if(r.error) throw r.error; res.json({success:true});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.post("/api/auth/confirm-status", async (req,res)=>{
+  try{ const uid=String((req.body||{}).uid||""); if(!uid) return res.status(400).json({success:false,error:"uid required"});
+    const r=await supabase.auth.admin.getUserById(uid); if(r.error) throw r.error;
+    const u=r.data&&r.data.user; res.json({success:true, confirmed:!!(u&&u.email_confirmed_at)});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
