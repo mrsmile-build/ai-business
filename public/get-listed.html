@@ -15,7 +15,7 @@
 <input id="b_url" placeholder="Your AI Business page or website URL">
 <input id="b_cat" placeholder="Category (e.g. Beauty salon, Catering, Real estate)">
 <textarea id="b_desc" rows="3" placeholder="What you do, for whom, in one or two plain sentences"></textarea>
-<button onclick="gen()">Generate packet</button>
+<button onclick="gen()">Generate packet</button> <button onclick="preset()" style="background:#334155">Use AI Business preset</button>
 </div>
 <div class="card" id="packet" style="display:none">
 <h2 style="margin-top:0">2 · Your packet (copy-paste ready)</h2>
@@ -44,7 +44,42 @@ var DIRS=[
 ["Foursquare","https://foursquare.com/business","Feeds many apps."],
 ["SaaSHub (for AI Business itself)","https://www.saashub.com","Software directory, no review gate."],
 ["AlternativeTo (for AI Business)","https://alternativeto.net","Software alternatives."],
-["There's An AI For That (for AI Business)","https://theresanaiforthat.com","AI tools directory."]
+["There's An AI For That (for AI Business)","https://theresanaiforthat.com","AI tools directory."],
+["Crunchbase","https://www.crunchbase.com","T1 company profile; entity corroboration."],
+["F6S","https://www.f6s.com","T1 startup profile; free."],
+["AlternativeTo","https://alternativeto.net","T1 claim/update listing."],
+["SaaSHub","https://www.saashub.com","T1 software directory; free submission."],
+["Toolify","https://www.toolify.ai","T1 AI tools directory."],
+["Neil Patel AI Tools","https://aitools.neilpatel.com","T1 AI directory."],
+["AI Directories","https://aidirectori.es","T1 AI directory."],
+["MagicBox","https://magicbox.tools","T1 AI tools directory."],
+["AltHunt","https://althunt.io","T1 launch + directory."],
+["500 Tools","https://500.tools","T1 tools directory."],
+["Uneed","https://uneed.best","T1 launch directory."],
+["ToolPilot","https://toolpilot.ai","T1 AI directory."],
+["StartupFA","https://startuptfa.com","T1 startup directory."],
+["Peerlist","https://peerlist.io","T1 maker profile + product."],
+["StackShare","https://stackshare.io","T1 stack/tool profile."],
+["Brownbook","https://brownbook.net","T1 local business listing."],
+["LinkCentre","https://linkcentre.com","T1 directory."],
+["VieSearch","https://viesearch.com","T1 directory."],
+["ActiveSearchResults","https://activesearchresults.com","T1 directory."],
+["Shipx","https://shipx.live","T2 launch directory."],
+["Another Directory","https://another.directory","T2 directory."],
+["TinyStartups","https://tinystartups.co","T2 launch directory."],
+["BetaList","https://betalist.com","T2 launch; free queue."],
+["MicroLaunch","https://microlaunch.net","T2 launch; check free tier."],
+["ProductsBoost","https://productsboost.com","T2 weekly launch; backlink."],
+["SubmitSaaS","https://submitsaas.com","T2 SaaS directory."],
+["SaaSWorthy","https://saasworthy.com","T2 SaaS directory."],
+["FoundrList","https://foundrlist.com","T2 directory."],
+["Fazier","https://fazier.com","T2 launch directory."],
+["GoodFirms","https://www.goodfirms.com","T3 agency directory (service arm); reviews later."],
+["Trustpilot","https://www.trustpilot.com","T3 claim profile now; reviews after paying customers."],
+["G2","https://www.g2.com","T3 claim profile now; reviews later."],
+["Devpost","https://devpost.com","Project page."],
+["Hashnode","https://hashnode.com","Publish build-in-public article."],
+["IndieHackers","https://www.indiehackers.com","Product page + community; participate first."]
 ];
 function val(id){return (document.getElementById(id).value||"").trim();}
 function gen(){
@@ -62,6 +97,13 @@ function gen(){
  document.getElementById('list').innerHTML=h;
  document.getElementById('checks').style.display='block';
  document.querySelectorAll('.st').forEach(function(el){ el.onclick=function(){ var k=el.getAttribute('data-i'); var cur=st[k]||''; cur = cur==='done'?'skip': cur==='skip'?'':'done'; if(cur)st[k]=cur; else delete st[k]; el.className='st '+cur; el.textContent=cur||'todo'; localStorage.setItem('gl_'+el.getAttribute('data-n').toLowerCase(),JSON.stringify(st)); }; });
+}
+function preset(){
+ document.getElementById('b_name').value='AI Business';
+ document.getElementById('b_url').value='https://www.ai-business.com.ng';
+ document.getElementById('b_cat').value='Customer memory / follow-up SaaS for small businesses';
+ document.getElementById('b_desc').value='AI Business finds leads, drafts messages you approve, remembers every enquiry, flags quiet customers and records recovered revenue. For Nigerian and global SMEs selling via WhatsApp, DMs and calls.';
+ gen();
 }
 function cp(id){ var t=document.getElementById(id).textContent; if(navigator.clipboard)navigator.clipboard.writeText(t); }
 </script>
