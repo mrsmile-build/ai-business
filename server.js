@@ -3281,7 +3281,7 @@ async function submitEnquiry(e){
   }
 }
 </script>
-<script src="/movebar.js"></script></body>
+<script src="/movebar.js"></script><div style="text-align:center;padding:14px;font-size:12px;color:#94a3b8">Powered by <a href="https://www.ai-business.com.ng" style="color:#60a5fa">AI Business</a> - create your free business page</div></body>
 </html>`);
   } catch(err) { res.status(500).send("Error loading page"); }
 });
