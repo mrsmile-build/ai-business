@@ -5543,6 +5543,30 @@ app.post("/api/auth/confirm-status", async (req,res)=>{
     const u=r.data&&r.data.user; res.json({success:true, confirmed:!!(u&&u.email_confirmed_at)});
   }catch(e){res.status(500).json({success:false,error:e.message});}
 });
+const LIFE_SENT={};
+async function sendLifecycleMail(to,subj,text){
+  if(process.env.RESEND_API_KEY){ await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+process.env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:"AI Business <hello@ai-business.com.ng>",to:[to],subject:subj,text})}); }
+  else if(process.env.BREVO_API_KEY){ await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"api-key":process.env.BREVO_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({sender:{name:"AI Business",email:"hello@ai-business.com.ng"},to:[{email:to}],subject:subj,textContent:text})}); }
+}
+async function lifecycleTick(){
+  try{
+    if(!(process.env.RESEND_API_KEY||process.env.BREVO_API_KEY)) return;
+    const r=await supabase.auth.admin.listUsers({page:1,perPage:200});
+    const users=(r.data&&r.data.users)||[]; const now=Date.now();
+    for(const u of users){
+      if(!u.email) continue;
+      const last=u.last_sign_in_at?new Date(u.last_sign_in_at).getTime():new Date(u.created_at).getTime();
+      const days=Math.floor((now-last)/86400000);
+      const stage=days>=14?"14":days>=7?"7":days>=3?"3":null;
+      if(!stage) continue;
+      const k=u.id+":"+stage; if(LIFE_SENT[k]) continue; LIFE_SENT[k]=1;
+      const subj={"3":"Your quiet customers are waiting","7":"One forgotten follow-up costs more than a month of AI Business","14":"Your ledger is safe - come back when ready"}[stage];
+      const text={"3":"Hi, a few enquiries in your ledger have gone quiet. Open AI Business, tap the bell, and send the drafted nudge - it takes 2 minutes: https://www.ai-business.com.ng/dashboard","7":"Hi, silence is where sales die. Your quiet-lead list is waiting with drafts you approve: https://www.ai-business.com.ng/dashboard . Nothing sends without you.","14":"Hi, we kept your ledger exactly as you left it - leads, notes, proof. Come back when ready: https://www.ai-business.com.ng/dashboard . Export or delete anytime; it is yours."}[stage];
+      try{ await sendLifecycleMail(u.email,subj,text); }catch(e){}
+    }
+  }catch(e){ console.log("lifecycle skip:",e.message); }
+}
+setInterval(lifecycleTick,6*3600*1000); setTimeout(lifecycleTick,60000);
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
