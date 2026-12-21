@@ -5569,6 +5569,56 @@ async function lifecycleTick(){
   }catch(e){ console.log("lifecycle skip:",e.message); }
 }
 setInterval(lifecycleTick,6*3600*1000); setTimeout(lifecycleTick,60000);
+app.post("/api/first-win", authMiddleware, async (req,res)=>{
+  try{
+    const b=req.body||{}; const name=String(b.business||"").trim().slice(0,80); const city=String(b.city||"").trim().slice(0,60); const website=String(b.website||"").trim();
+    if(!name) return res.status(400).json({success:false,error:"business name required"});
+    const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)+"-"+req.user.id.slice(0,4);
+    const r=await supabase.from("biz_pages").upsert({user_id:req.user.id, business_name:name, slug},{onConflict:"user_id"});
+    if(r.error) throw r.error;
+    let check=[];
+    if(website){ const h=await siteHealth(website); check = h.fail?["I couldn't open your website just now - check the URL or hosting."] : [ h.slow?"Your site took over 3s on my connection - compress images.":"Site speed looks acceptable.", h.desc?"Description tag present.":"No meta description - Google shows a blank snippet.", h.mobile?"Mobile viewport present.":"No mobile viewport tag - phone layout may break." ]; }
+    else check=["Add your website or Instagram link to the page.","Add 6-12 real photos of your work.","List services with indicative prices.","Set accurate hours + location.","Add one-tap WhatsApp/booking."];
+    const templates={
+      opener:"Hi, I'm "+name+(city?" in "+city:"")+". We help customers like you quickly - what do you need today? I can hold a slot for you.",
+      thankyou:"Thanks for visiting "+name+" today. One care tip: keep your receipt/photo reference for next time. If anything feels off, message me - I'll fix it.",
+      returnvisit:"Hi, it's been a while since your last visit to "+name+". Shall I hold your usual slot this week?"
+    };
+    const page="https://www.ai-business.com.ng/biz/"+slug;
+    const share="https://wa.me/?text="+encodeURIComponent("Book or enquire with "+name+": "+page);
+    res.json({success:true, page, check, templates, share});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+app.post("/api/outcome-request", authMiddleware, async (req,res)=>{
+  try{
+    const b=req.body||{}; const pkg=String(b.package||"");
+    if(!["research","fix","grow"].includes(pkg)) return res.status(400).json({success:false,error:"bad package"});
+    await supabase.from("lead_events").insert({user_id:req.user.id, lead_id:null, kind:"outcome_request", payload:{package:pkg, business:String(b.business||"").slice(0,80), contact:String(b.contact||"").slice(0,40)}});
+    const founder=process.env.FOUNDER_EMAIL||"ogunmuyiwaelijah2023@gmail.com";
+    try{ await sendLifecycleMail(founder,"Outcome request: "+pkg,"User "+req.user.id+" requested "+pkg+" for "+(b.business||"")+" contact "+(b.contact||"")+". Reply with a Paystack link and written scope."); }catch(e){}
+    res.json({success:true});
+  }catch(e){res.status(500).json({success:false,error:e.message});}
+});
+async function weeklyDigest(){
+  try{
+    if(new Date().getDay()!==1) return;
+    if(!(process.env.RESEND_API_KEY||process.env.BREVO_API_KEY)) return;
+    const week=new Date().toISOString().slice(0,10);
+    const r=await supabase.auth.admin.listUsers({page:1,perPage:200});
+    for(const u of ((r.data&&r.data.users)||[])){
+      if(!u.email) continue;
+      const dup=await supabase.from("lead_events").select("id").eq("user_id",u.id).eq("kind","digest_sent").eq("payload->>week",week).limit(1);
+      if(dup.data&&dup.data.length) continue;
+      const since=new Date(Date.now()-7*86400000).toISOString();
+      const ev=await supabase.from("lead_events").select("kind").eq("user_id",u.id).gte("created_at",since);
+      const c={dm_sent:0,check_findings:0}; (ev.data||[]).forEach(function(x){ if(c[x.kind]!==undefined)c[x.kind]++; });
+      const bk=await supabase.from("bookings").select("id").eq("user_id",u.id).gte("created_at",since);
+      const text="Your week in AI Business: "+c.dm_sent+" messages sent, "+c.check_findings+" checks generated, "+((bk.data||[]).length)+" bookings. One action for this week: open the bell and send the oldest quiet-lead draft. https://www.ai-business.com.ng/dashboard";
+      try{ await sendLifecycleMail(u.email,"Your weekly money digest",text); await supabase.from("lead_events").insert({user_id:u.id,lead_id:null,kind:"digest_sent",payload:{week}}); }catch(e){}
+    }
+  }catch(e){ console.log("digest skip:",e.message); }
+}
+setInterval(weeklyDigest,24*3600*1000); setTimeout(weeklyDigest,120000);
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
