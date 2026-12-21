@@ -11,3 +11,4 @@ OFFER MSG1: Hi [name], I run a small visibility service for [area] businesses. I
 CHECK TEMPLATE: 1 categories right/wrong 2 photos count+recency 3 hours/holiday gaps 4 reviews count + owner replies yes/no 5 booking/WhatsApp link + website ssl/mobile/title.
 OFFER MSG2 (after check): Here's your check: [5 points]. If you want it fixed: Research pack N15,000 (30 verified nearby prospects + gap report) or Full Setup N30,000 (profile + page + booking + review system). 50% deposit, written scope, before/after report. Which fits?
 RE-APPROACH (after "not interested"): No pitch - I checked your profile and found 3 fixable gaps, free: [gaps]. If you ever want them fixed, I'm here.
+P1v2 (replaces P1, posted next): product-first definition + pains + why + honest before. No master-hook opening. Link in first comment.
