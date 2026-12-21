@@ -5559,10 +5559,12 @@ async function lifecycleTick(){
       const days=Math.floor((now-last)/86400000);
       const stage=days>=14?"14":days>=7?"7":days>=3?"3":null;
       if(!stage) continue;
-      const k=u.id+":"+stage; if(LIFE_SENT[k]) continue; LIFE_SENT[k]=1;
+      const k=u.id+":"+stage; if(LIFE_SENT[k]) continue;
+      try{ const dup=await supabase.from("lead_events").select("id").eq("user_id",u.id).eq("kind","lifecycle_sent").eq("payload->>stage",stage).limit(1); if(dup.data&&dup.data.length){ LIFE_SENT[k]=1; continue; } }catch(e){}
+      LIFE_SENT[k]=1;
       const subj={"3":"Your quiet customers are waiting","7":"One forgotten follow-up costs more than a month of AI Business","14":"Your ledger is safe - come back when ready"}[stage];
       const text={"3":"Hi, a few enquiries in your ledger have gone quiet. Open AI Business, tap the bell, and send the drafted nudge - it takes 2 minutes: https://www.ai-business.com.ng/dashboard","7":"Hi, silence is where sales die. Your quiet-lead list is waiting with drafts you approve: https://www.ai-business.com.ng/dashboard . Nothing sends without you.","14":"Hi, we kept your ledger exactly as you left it - leads, notes, proof. Come back when ready: https://www.ai-business.com.ng/dashboard . Export or delete anytime; it is yours."}[stage];
-      try{ await sendLifecycleMail(u.email,subj,text); }catch(e){}
+      try{ await sendLifecycleMail(u.email,subj,text+"\n\nYou receive this because you created an AI Business account. Reply STOP to pause reminders."); await supabase.from("lead_events").insert({user_id:u.id,lead_id:null,kind:"lifecycle_sent",payload:{stage}}); }catch(e){}
     }
   }catch(e){ console.log("lifecycle skip:",e.message); }
 }
