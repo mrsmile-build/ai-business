@@ -12,6 +12,24 @@
    }catch(e){}
    return p;
  };
+ // Read rendered lead cards (works for history-restored results too)
+ function scan(){
+   var changed=false;
+   document.querySelectorAll('textarea').forEach(function(t){
+     var v=t.value||'';
+     var m=v.match(/^Hi\s+(.+?),\s+I was looking/);
+     if(!m) return;
+     var name=m[1];
+     if(store[name]) return;
+     var fm=v.match(/noticed:\s*([\s\S]*?)\s*I help businesses/);
+     var findings=fm? (fm[1].match(/I couldn't[^.]*\.|Your website[^.]*\./g)||[]) : [];
+     store[name]={name:name, findings:findings, opener:v, message:v};
+     changed=true;
+   });
+   if(changed) panel();
+ }
+ var deb=null;
+ new MutationObserver(function(){ clearTimeout(deb); deb=setTimeout(scan,300); }).observe(document.body,{childList:true,subtree:true});
  function tok(){return localStorage.getItem('token')||localStorage.getItem('ab_token')||localStorage.getItem('access_token')||'';}
  function H(){return {'Authorization':'Bearer '+tok()};}
  function simpleCheck(l){
@@ -51,5 +69,5 @@
      };
    });
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',panel);else panel();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan();panel();});else {scan();panel();}
 })();
