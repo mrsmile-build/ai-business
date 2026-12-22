@@ -5527,7 +5527,10 @@ async function attachChecks(leads, service, uid){
       if(!l||!l.name) continue;
       const f=findingsFor(l, health[l.website]);
       l.findings=f; l.opener=buildOpener(l,f,service); l.wa_link=waLink(l.phone,l.opener); l.message=l.opener;
+      l.website_health=health[l.website]||null;
+      const report=await generateDetailedReport(l,f);
       rows.push({user_id:uid, lead_id:null, kind:'check_findings', payload:{name:l.name, findings:f, opener:l.opener}});
+      rows.push({user_id:uid, lead_id:null, kind:'check_report', payload:{name:l.name, report}});
     }
     if(rows.length){ try{ await supabase.from("lead_events").insert(rows); }catch(e){} }
   }catch(e){}
@@ -5619,6 +5622,147 @@ async function weeklyDigest(){
   }catch(e){ console.log("digest skip:",e.message); }
 }
 setInterval(weeklyDigest,24*3600*1000); setTimeout(weeklyDigest,120000);
+async function generateDetailedReport(lead, findings){
+  const report=[];
+  report.push("# Your Free Business Profile Audit");
+  report.push("**"+lead.name+"** - "+lead.category+", "+lead.city);
+  report.push("");
+  report.push("## Executive Summary");
+  report.push("I checked your business profile on Google Maps and your website. Here's what I found:");
+  report.push("");
+  
+  // Categories
+  if(lead.categories && lead.categories.length>0){
+    report.push("### 1. Categories (✓ Good)");
+    report.push("Your primary category: **"+lead.categories[0]+"**");
+    if(lead.categories.length>1) report.push("Additional: "+lead.categories.slice(1,4).join(", "));
+    report.push("**Recommendation:** Your categories are well-defined. Keep them.");
+  } else {
+    report.push("### 1. Categories (⚠ Needs Fix)");
+    report.push("No primary category set. Google doesn't know what you do.");
+    report.push("**Fix:** Add a primary category (e.g., 'Hair Salon', 'Nail Technician', 'Beauty Spa'). This affects which searches you appear in.");
+  }
+  report.push("");
+  
+  // Photos
+  const photoCount = lead.photo_count || 0;
+  if(photoCount >= 20){
+    report.push("### 2. Photos (✓ Excellent)");
+    report.push("You have "+photoCount+" photos. That's strong social proof.");
+  } else if(photoCount >= 5){
+    report.push("### 2. Photos (⚠ Add More)");
+    report.push("You have "+photoCount+" photos. Customers want to see your work before booking.");
+    report.push("**Fix:** Add 15-20 recent photos of your work, salon space, team, and before/after shots. Real photos outperform stock images.");
+  } else {
+    report.push("### 2. Photos (✗ Critical Gap)");
+    report.push("You have "+photoCount+" photos (or none). Customers can't see what you do.");
+    report.push("**Fix:** Add at least 10 real photos this week: your work, salon exterior, interior, team, and 3-5 before/after shots. This alone can increase bookings.");
+  }
+  report.push("");
+  
+  // Hours
+  if(lead.hours && Object.keys(lead.hours).length >= 6){
+    report.push("### 3. Hours (✓ Good)");
+    report.push("Hours are set for most days.");
+    if(lead.hours_status === 'incomplete') report.push("**Note:** Some days have no hours set. Complete all 7 days.");
+  } else {
+    report.push("### 3. Hours (✗ Missing)");
+    report.push("Hours are incomplete or missing. Customers can't tell when you're open.");
+    report.push("**Fix:** Set hours for all 7 days, including holidays. Mark 'Closed' for days you're not open. This builds trust.");
+  }
+  report.push("");
+  
+  // Reviews
+  const reviewCount = lead.review_count || 0;
+  const rating = lead.rating || 0;
+  if(reviewCount >= 30 && rating >= 4.5){
+    report.push("### 4. Reviews (✓ Strong)");
+    report.push(reviewCount+" reviews, "+rating.toFixed(1)+" stars. This is excellent social proof.");
+  } else if(reviewCount >= 10){
+    report.push("### 4. Reviews (⚠ Build More)");
+    report.push(reviewCount+" reviews, "+rating.toFixed(1)+" stars. Good start, but you need more.");
+    report.push("**Fix:** Ask every customer for a review after their visit. Send a text: 'Thanks for visiting! If you loved your experience, a Google review helps others find us: [link]'");
+  } else {
+    report.push("### 4. Reviews (✗ Critical Gap)");
+    report.push(reviewCount+" reviews (or none). Customers trust businesses with 20+ reviews.");
+    report.push("**Fix:** Request reviews from your last 10 customers this week. Template: 'Hi [name], thanks for visiting [business]! If you enjoyed your experience, a quick Google review would mean the world to us: [link]'");
+  }
+  report.push("");
+  
+  // Booking/Contact
+  if(lead.website || lead.phone){
+    report.push("### 5. Booking & Contact (✓ Available)");
+    if(lead.website) report.push("Website: "+lead.website);
+    if(lead.phone) report.push("Phone: "+lead.phone);
+    report.push("**Next:** Make sure your booking link is in your bio and easy to find.");
+  } else {
+    report.push("### 5. Booking & Contact (✗ Missing)");
+    report.push("No website or phone number visible on your profile.");
+    report.push("**Fix:** Add your phone number and a booking link (Google's built-in booking, or a Calendly/Cal.com link). Customers need a way to reach you.");
+  }
+  report.push("");
+  
+  // Website Health
+  if(lead.website_health){
+    report.push("## Website Health Check");
+    if(lead.website_health.ssl_ok === false){
+      report.push("- ✗ No SSL certificate (http:// instead of https://). Customers see 'Not Secure' warning.");
+    }
+    if(lead.website_health.mobile_ok === false){
+      report.push("- ✗ Not mobile-optimized. Most customers browse on phones.");
+    }
+    if(lead.website_health.speed_ok === false){
+      report.push("- ✗ Slow loading ("+lead.website_health.load_time+"s). Compress images and optimize code.");
+    }
+    if(lead.website_health.description_ok === false){
+      report.push("- ✗ No meta description. Google shows a blank snippet in search results.");
+    }
+    report.push("");
+  }
+  
+  // Priority Actions
+  report.push("## Priority Actions (Do This Week)");
+  const priorities=[];
+  if(photoCount < 10) priorities.push("Add 10 real photos of your work");
+  if(reviewCount < 20) priorities.push("Request reviews from 10 past customers");
+  if(!lead.hours) priorities.push("Set hours for all 7 days");
+  if(!lead.categories) priorities.push("Add primary category");
+  if(!lead.website && !lead.phone) priorities.push("Add phone number and booking link");
+  
+  if(priorities.length>0){
+    priorities.forEach((p,i) => report.push((i+1)+". "+p));
+  } else {
+    report.push("Your profile is in good shape. Focus on content marketing and customer retention.");
+  }
+  report.push("");
+  
+  // Service Offer
+  report.push("---");
+  report.push("## Want Me to Fix This For You?");
+  report.push("");
+  report.push("I offer three packages:");
+  report.push("");
+  report.push("**Research Pack (₦15,000)** - 30 verified nearby prospects + gap report");
+  report.push("**Full Setup (₦30,000)** - Profile optimization + business page + booking system + review request templates");
+  report.push("**Grow (₦10,000/month)** - Ongoing content + follow-up system + analytics");
+  report.push("");
+  report.push("All packages include written scope, 50% deposit, and before/after report.");
+  report.push("");
+  report.push("Reply 'Fix' to get started, or ask any questions.");
+  
+  return report.join("\n");
+}
+app.get('/api/lead-report/:name', authMiddleware, async (req,res)=>{
+  try{
+    const name=decodeURIComponent(req.params.name);
+    const r=await supabase.from("lead_events").select("payload").eq("user_id",req.user.id).eq("kind","check_report").eq("payload->>name",name).order("created_at",{ascending:false}).limit(1);
+    if(r.data&&r.data.length>0){
+      res.json({report:r.data[0].payload.report});
+    } else {
+      res.status(404).json({error:'Report not found'});
+    }
+  }catch(e){res.status(500).json({error:e.message});}
+});
 app.use((req, res) => {
   res.status(404).send(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - AI Business</title></head><body style="margin:0;background:#080c14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><div style="font-size:52px">🧭</div><h1 style="font-size:24px;margin:12px 0 8px">This page doesn't exist - yet.</h1><p style="color:#94a3b8;font-size:14px;margin:0 0 20px">The link may be old or mistyped. Your business tools are one tap away.</p><a href="https://www.ai-business.com.ng/" style="display:inline-block;padding:12px 26px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600">Go to AI Business</a></div></body></html>`);
 });
