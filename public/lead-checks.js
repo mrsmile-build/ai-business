@@ -65,10 +65,14 @@
    return L.join('\n');
  }
  function getReport(name,btn){
+   var l=store[name]||{name:name,findings:[]};
+   if(!navigator.onLine){ copy(fullReport(l),btn,'Copied!'); return; }
    btn.textContent='Loading…';
+   var to=setTimeout(function(){ copy(fullReport(l),btn,'Copied!'); },6000);
    fetch('/api/lead-report/'+encodeURIComponent(name),{headers:{'Authorization':'Bearer '+tok()}}).then(function(r){return r.json();}).then(function(d){
-     if(d&&d.report){copy(d.report,btn,'Copied!');}else{copy(fullReport(store[name]||{name:name,findings:[]}),btn,'Copied!');}
-   }).catch(function(){copy(fullReport(store[name]||{name:name,findings:[]}),btn,'Copied!');});
+     clearTimeout(to);
+     if(d&&d.report){copy(d.report,btn,'Copied!');}else{copy(fullReport(l),btn,'Copied!');}
+   }).catch(function(){clearTimeout(to);copy(fullReport(l),btn,'Copied!');});
  }
  var BTN='padding:5px 10px;background:#334155;color:#fff;border:0;border-radius:6px;font-size:11px;cursor:pointer;margin:0 6px 4px 0';
  function inject(){
@@ -76,11 +80,17 @@
      if(t.getAttribute('data-checks-row'))return;
      var l=parse(t.value||''); if(!l)return;
      t.setAttribute('data-checks-row','1');
-     var row=document.createElement('div'); row.style.cssText='margin:6px 0';
      var b1=document.createElement('button'); b1.textContent='Copy 5-point check'; b1.style.cssText=BTN; b1.onclick=function(){getReport(l.name,b1);};
      var b2=document.createElement('button'); b2.textContent='Copy offer'; b2.style.cssText=BTN; b2.onclick=function(){copy(OFFER,b2);};
-     row.appendChild(b1); row.appendChild(b2);
-     t.parentElement.insertBefore(row,t.nextSibling);
+     var card=t.parentElement, anchor=null;
+     for(var i=0;i<10&&card;i++){
+       var bs=card.querySelectorAll?card.querySelectorAll('button'):[];
+       for(var j=0;j<bs.length;j++){ if(/Save to Leads/.test(bs[j].textContent)){anchor=bs[j];break;} }
+       if(anchor)break;
+       card=card.parentElement;
+     }
+     if(anchor){ anchor.parentElement.appendChild(b1); anchor.parentElement.appendChild(b2); }
+     else { var row=document.createElement('div'); row.style.cssText='margin:6px 0'; row.appendChild(b1); row.appendChild(b2); t.parentElement.insertBefore(row,t.nextSibling); }
    });
  }
  function panel(){
