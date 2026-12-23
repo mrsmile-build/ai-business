@@ -94,6 +94,7 @@
    });
  }
  function panel(){
+   var old=document.getElementById('lf_checks_panel'); if(old)old.remove(); return;
    var host=document.querySelector('main')||document.getElementById('view')||document.body;
    var el=document.getElementById('lf_checks_panel');
    if(!el){el=document.createElement('div');el.id='lf_checks_panel';el.style.cssText='margin:12px 16px;background:#111c2e;border:1px solid #1e293b;border-radius:12px;padding:14px';host.insertBefore(el,host.firstChild);}
