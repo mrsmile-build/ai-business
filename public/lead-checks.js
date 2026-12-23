@@ -1,18 +1,18 @@
 (function(){
  var store={};
+ var OFFER="Here's your free 5-point check (above). If you want it fixed for you: Research pack N15,000 (30 verified nearby prospects + gap report) or Full Setup N30,000 (profile + page + booking + review system). 50% deposit, written scope, before/after report. Which fits?";
  var of=window.fetch;
  window.fetch=function(){
    var args=arguments; var u=typeof args[0]==='string'?args[0]:(args[0]&&args[0].url)||''; var p=of.apply(this,args);
    try{
      if(u.indexOf('/api/lead-finder')>-1){
        p.then(function(r){return r.clone().json();}).then(function(d){
-         if(d&&d.leads){ d.leads.forEach(function(l){ if(l&&l.name) store[l.name]=l; }); panel(); }
+         if(d&&d.leads){ d.leads.forEach(function(l){ if(l&&l.name) store[l.name]=l; }); panel(); injectCards(); }
        }).catch(function(){});
      }
    }catch(e){}
    return p;
  };
- // Read rendered lead cards (works for history-restored results too)
  function scan(){
    var changed=false;
    document.querySelectorAll('textarea').forEach(function(t){
@@ -26,7 +26,8 @@
      store[name]={name:name, findings:findings, opener:v, message:v};
      changed=true;
    });
-   if(changed) panel();
+   if(changed){ panel(); }
+   injectCards();
  }
  var deb=null;
  new MutationObserver(function(){ clearTimeout(deb); deb=setTimeout(scan,300); }).observe(document.body,{childList:true,subtree:true});
@@ -39,7 +40,36 @@
    var done=function(){ if(btn){var t=btn.textContent; btn.textContent=ok||'Copied!'; setTimeout(function(){btn.textContent=t;},1600);} };
    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,done); } else { done(); }
  }
+ function getReport(name,btn){
+   btn.textContent='Loading…';
+   fetch('/api/lead-report/'+encodeURIComponent(name),{headers:H()}).then(function(r){return r.json();}).then(function(d){
+     if(d&&d.report){ copy(d.report,btn,'Copied!'); } else { copy(simpleCheck(store[name]||{name:name,findings:[]}),btn,'Copied (basic)'); }
+   }).catch(function(){ copy(simpleCheck(store[name]||{name:name,findings:[]}),btn,'Copied (basic)'); });
+ }
  var BTN='padding:5px 10px;background:#334155;color:#fff;border:0;border-radius:6px;font-size:11px;cursor:pointer;margin:0 6px 4px 0';
+ function injectCards(){
+   document.querySelectorAll('textarea').forEach(function(t){
+     var v=t.value||'';
+     var m=v.match(/^Hi\s+(.+?),\s+I was looking/);
+     if(!m) return;
+     var name=m[1];
+     var card=t.parentElement;
+     for(var i=0;i<8&&card;i++){
+       var has=card.querySelectorAll&&Array.prototype.some.call(card.querySelectorAll('button'),function(b){return /Copy\s*$/.test(b.textContent.trim());});
+       if(has) break;
+       card=card.parentElement;
+     }
+     if(!card||card.getAttribute('data-checks-injected'))return;
+     card.setAttribute('data-checks-injected','1');
+     var copyBtn=null;
+     card.querySelectorAll('button').forEach(function(b){ if(/Copy\s*$/.test(b.textContent.trim())&&!copyBtn) copyBtn=b; });
+     var row=copyBtn?copyBtn.parentElement:card;
+     var b1=document.createElement('button'); b1.textContent='Copy 5-point check'; b1.style.cssText=BTN; b1.onclick=function(){ getReport(name,b1); };
+     var b2=document.createElement('button'); b2.textContent='Copy offer'; b2.style.cssText=BTN; b2.onclick=function(){ copy(OFFER,b2); };
+     if(copyBtn&&copyBtn.nextSibling){ row.insertBefore(b1,copyBtn.nextSibling); } else { row.appendChild(b1); }
+     row.insertBefore(b2,b1.nextSibling);
+   });
+ }
  function panel(){
    var host=document.querySelector('main')||document.getElementById('view')||document.body;
    var el=document.getElementById('lf_checks_panel');
@@ -60,12 +90,7 @@
        var l=store[decodeURIComponent(b.getAttribute('data-n'))]; if(!l)return;
        var act=b.getAttribute('data-act');
        if(act==='opener'){ copy(l.opener||l.message||'',b); return; }
-       if(act==='report'){
-         b.textContent='Loading…';
-         fetch('/api/lead-report/'+encodeURIComponent(l.name),{headers:H()}).then(function(r){return r.json();}).then(function(d){
-           if(d&&d.report){ copy(d.report,b,'Copied!'); } else { copy(simpleCheck(l),b,'Copied (basic)'); }
-         }).catch(function(){ copy(simpleCheck(l),b,'Copied (basic)'); });
-       }
+       if(act==='report'){ getReport(l.name,b); }
      };
    });
  }
