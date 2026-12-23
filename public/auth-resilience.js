@@ -53,7 +53,7 @@
    var g=get();
    var tok=localStorage.getItem('token')||localStorage.getItem('ab_token')||localStorage.getItem('access_token');
    if(g&&!tok) helper(g);
-   if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }
+   if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(function(){}); }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
