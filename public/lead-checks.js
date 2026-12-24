@@ -1,5 +1,8 @@
 (function(){
  var store={};
+ var HIST=[]; try{HIST=JSON.parse(localStorage.getItem('ab_lead_history')||'[]');}catch(e){HIST=[];}
+ function saveHist(){ try{localStorage.setItem('ab_lead_history',JSON.stringify(HIST.slice(0,300)));}catch(e){} }
+ function addHist(leads){ (leads||[]).forEach(function(l){ if(!l||!l.name)return; var i=HIST.findIndex(function(h){return h.name===l.name;}); if(i>-1)HIST.splice(i,1); HIST.unshift(Object.assign({ts:Date.now()},l)); store[l.name]=store[l.name]||l; }); saveHist(); }
  var OFFER="Want it done for you? Research pack N15,000 (30 verified nearby prospects + gap report) or Full Setup N30,000 (profile + page + booking + review system). 50% deposit, written scope, before/after report. Reply FIX to start.";
  var of=window.fetch;
  window.fetch=function(){
@@ -7,7 +10,7 @@
    try{
      if(u.indexOf('/api/lead-finder')>-1){
        p.then(function(r){return r.clone().json();}).then(function(d){
-         if(d&&d.leads){ d.leads.forEach(function(l){ if(l&&l.name) store[l.name]=l; }); panel(); inject(); }
+         if(d&&d.leads){ d.leads.forEach(function(l){ if(l&&l.name) store[l.name]=l; }); addHist(d.leads); panel(); inject(); renderHist(); }
        }).catch(function(){});
      }
    }catch(e){}
@@ -75,6 +78,35 @@
    }).catch(function(){clearTimeout(to);copy(fullReport(l),btn,'Copied!');});
  }
  var BTN='padding:5px 10px;background:#334155;color:#fff;border:0;border-radius:6px;font-size:11px;cursor:pointer;margin:0 6px 4px 0';
+ function drawHist(){
+   var qi=document.getElementById('lf_hist_q'); var q=(qi&&qi.value||'').toLowerCase();
+   var list=HIST.filter(function(h){return !q||((h.name+' '+(h.city||'')+' '+(h.type||'')).toLowerCase().indexOf(q)>-1);});
+   if(!q)list=list.slice(0,8);
+   var el=document.getElementById('lf_hist_list'); if(!el)return;
+   if(!list.length){ el.innerHTML='<p style="font-size:12px;color:#64748b;margin:4px 0">No matches in history yet.</p>'; return; }
+   el.innerHTML=list.map(function(l){ store[l.name]=store[l.name]||l;
+     var chips=(l.findings||[]).slice(0,2).map(function(f){return '<span style="display:inline-block;background:#0f172a;border:1px solid #334155;border-radius:999px;padding:2px 8px;font-size:10px;color:#fbbf24;margin:0 4px 4px 0">'+f+'</span>';}).join('');
+     return '<div style="border-bottom:1px solid #1e293b;padding:8px 0"><strong style="font-size:13px;color:#e2e8f0">'+l.name+'</strong> <span style="font-size:11px;color:#64748b">'+(l.type||'')+' · '+(l.city||'')+'</span><div style="margin:4px 0">'+chips+'</div>'
+      +'<button data-h="opener" data-n="'+encodeURIComponent(l.name)+'" style="'+BTN+'">Copy opener</button>'
+      +'<button data-h="report" data-n="'+encodeURIComponent(l.name)+'" style="'+BTN+'">Copy 5-point check</button>'
+      +'<button data-h="offer" data-n="'+encodeURIComponent(l.name)+'" style="'+BTN+'">Copy offer</button>'
+      +(l.wa_link?'<a href="'+l.wa_link+'" target="_blank" rel="noopener" style="padding:5px 10px;background:#22c55e;color:#fff;border-radius:6px;font-size:11px;text-decoration:none">WhatsApp</a>':'')
+      +'</div>';
+   }).join('');
+   el.querySelectorAll('button[data-h]').forEach(function(b){
+     b.onclick=function(){ var l=store[decodeURIComponent(b.getAttribute('data-n'))]; if(!l)return; var a=b.getAttribute('data-h');
+       if(a==='opener')copy(l.opener||l.message||'',b); else if(a==='offer')copy(OFFER,b); else getReport(l.name,b); };
+   });
+ }
+ function renderHist(){
+   var host=document.querySelector('main')||document.getElementById('view')||document.body;
+   var el=document.getElementById('lf_hist_panel');
+   if(!el){ el=document.createElement('div'); el.id='lf_hist_panel'; el.style.cssText='margin:12px 16px;background:#111c2e;border:1px solid #1e293b;border-radius:12px;padding:14px'; host.insertBefore(el,host.firstChild);
+     el.innerHTML='<p style="margin:0 0 6px;font-size:12px;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;font-weight:700">🔍 Lead history (persists across logins)</p><input id="lf_hist_q" placeholder="Search any business name, city or type in your history…" style="width:100%;padding:8px;margin:4px 0;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box"><div id="lf_hist_list"></div>';
+     document.getElementById('lf_hist_q').oninput=drawHist;
+   }
+   drawHist();
+ }
  function inject(){
    document.querySelectorAll('textarea').forEach(function(t){
      if(t.getAttribute('data-checks-row'))return;
@@ -116,5 +148,5 @@
      };
    });
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan();panel();});else{scan();panel();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan();panel();renderHist();});else{scan();panel();renderHist();}
 })();
