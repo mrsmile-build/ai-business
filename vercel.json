@@ -51,6 +51,86 @@
       ],
       "destination": "https://www.ai-business.com.ng/$1",
       "permanent": true
+    },
+    {
+      "source": "/resources/paystack-vs-flutterwave-which-is-better-for-nigerian-busines",
+      "destination": "/resources/paystack-vs-flutterwave-best-choice-for-nigerian-business.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/why-notebooks-fail-as-a-crm-for-nigerian-small-business",
+      "destination": "/resources/why-notebooks-fail-as-a-crm-for-nigerian-small-businesses.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/how-to-write-a-quotation-that-converts-proven-steps",
+      "destination": "/resources/how-to-write-a-quotation-that-converts.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/stop-losing-buyers-after-the-first-chat-real-estate-tips",
+      "destination": "/resources/stop-losing-real-estate-buyers-after-the-first-chat.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/turn-instagram-dms-into-sales-a-guide-for-fashion-vendors",
+      "destination": "/resources/how-fashion-vendors-can-turn-instagram-dms-into-sales.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/how-to-upsell-without-annoying-customers-proven-tactics",
+      "destination": "/resources/how-to-upsell-without-being-pushy.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/manage-instagram-whatsapp-enquiries-in-one-place",
+      "destination": "/resources/how-to-manage-instagram-and-whatsapp-enquiries-in-one-place.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/professional-invoices",
+      "destination": "/features/invoicing",
+      "permanent": true
+    },
+    {
+      "source": "/resources/manage-appointments",
+      "destination": "/features/appointments",
+      "permanent": true
+    },
+    {
+      "source": "/resources/follow-up-with-leads",
+      "destination": "/learn/follow-up",
+      "permanent": true
+    },
+    {
+      "source": "/whats-new",
+      "destination": "/resources",
+      "permanent": true
+    },
+    {
+      "source": "/blog/six-sign-ups-four-ghosts-what-my-first-users-taught-me",
+      "destination": "/resources/your-first-14-days-from-sign-up-to-first-paying-customer.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-build-a-simple-sales-pipeline-for-your-small-business",
+      "destination": "/resources/how-to-track-leads-without-a-spreadsheet.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/why-getting-customers-is-not-enough-the-business-growth-system-small-businesses-need",
+      "destination": "/resources/are-you-scaling-revenue-or-scaling-losses.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-follow-up-with-every-customer-enquiry-without-doing-it-manually",
+      "destination": "/resources/how-to-automate-customer-replies-on-whatsapp-a-step-by-step-.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-make-your-business-easier-to-discover-on-google-linkedin-and-ai-search-in-2026",
+      "destination": "/resources/business-visibility-check.html",
+      "permanent": true
     }
   ]
 }
