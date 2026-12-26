@@ -131,6 +131,56 @@
       "source": "/blog/how-to-make-your-business-easier-to-discover-on-google-linkedin-and-ai-search-in-2026",
       "destination": "/resources/business-visibility-check.html",
       "permanent": true
+    },
+    {
+      "source": "/resources/paystack-vs-flutterwave-which-is-better-for-nigerian-busines.html",
+      "destination": "/resources/paystack-vs-flutterwave-best-choice-for-nigerian-business.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/why-notebooks-fail-as-a-crm-for-nigerian-small-business.html",
+      "destination": "/resources/why-notebooks-fail-as-a-crm-for-nigerian-small-businesses.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/how-to-write-a-quotation-that-converts-proven-steps.html",
+      "destination": "/resources/how-to-write-a-quotation-that-converts.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/stop-losing-buyers-after-the-first-chat-real-estate-tips.html",
+      "destination": "/resources/stop-losing-real-estate-buyers-after-the-first-chat.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/turn-instagram-dms-into-sales-a-guide-for-fashion-vendors.html",
+      "destination": "/resources/how-fashion-vendors-can-turn-instagram-dms-into-sales.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/how-to-upsell-without-annoying-customers-proven-tactics.html",
+      "destination": "/resources/how-to-upsell-without-being-pushy.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/manage-instagram-whatsapp-enquiries-in-one-place.html",
+      "destination": "/resources/how-to-manage-instagram-and-whatsapp-enquiries-in-one-place.html",
+      "permanent": true
+    },
+    {
+      "source": "/resources/professional-invoices.html",
+      "destination": "/features/invoicing",
+      "permanent": true
+    },
+    {
+      "source": "/resources/manage-appointments.html",
+      "destination": "/features/appointments",
+      "permanent": true
+    },
+    {
+      "source": "/resources/follow-up-with-leads.html",
+      "destination": "/learn/follow-up",
+      "permanent": true
     }
   ]
 }
