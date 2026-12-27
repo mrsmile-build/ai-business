@@ -35,8 +35,15 @@
  function tok(){return localStorage.getItem('token')||localStorage.getItem('ab_token')||localStorage.getItem('access_token')||'';}
  function copy(txt,btn,ok){
    var done=function(){if(btn){var t=btn.textContent;btn.textContent=ok||'Copied!';setTimeout(function(){btn.textContent=t;},1600);}};
-   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,done);}else{done();}
+   function fallback(){ try{ var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }catch(e){} done(); }
+   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,fallback); } else { fallback(); }
  }
+ document.addEventListener('click',function(e){
+   var b=e.target&&e.target.closest?e.target.closest('button[data-lc]'):null; if(!b)return;
+   var name=decodeURIComponent(b.getAttribute('data-n')||''); var l=store[name]; if(!l)return;
+   var a=b.getAttribute('data-lc');
+   if(a==='offer'){copy(OFFER,b);} else if(a==='opener'){copy(l.opener||l.message||'',b);} else {getReport(name,b);}
+ },true);
  function fullReport(l){
    var f=l.findings||[]; var has=function(re){return f.some(function(x){return re.test(x);});};
    var L=[];
@@ -112,8 +119,8 @@
      if(t.getAttribute('data-checks-row'))return;
      var l=parse(t.value||''); if(!l)return;
      t.setAttribute('data-checks-row','1');
-     var b1=document.createElement('button'); b1.textContent='Copy 5-point check'; b1.style.cssText=BTN; b1.onclick=function(){getReport(l.name,b1);};
-     var b2=document.createElement('button'); b2.textContent='Copy offer'; b2.style.cssText=BTN; b2.onclick=function(){copy(OFFER,b2);};
+     var b1=document.createElement('button'); b1.textContent='Copy 5-point check'; b1.style.cssText=BTN; b1.setAttribute('data-lc','report'); b1.setAttribute('data-n',encodeURIComponent(l.name));
+     var b2=document.createElement('button'); b2.textContent='Copy offer'; b2.style.cssText=BTN; b2.setAttribute('data-lc','offer'); b2.setAttribute('data-n',encodeURIComponent(l.name));
      var card=t.parentElement, anchor=null;
      for(var i=0;i<10&&card;i++){
        var bs=card.querySelectorAll?card.querySelectorAll('button'):[];
