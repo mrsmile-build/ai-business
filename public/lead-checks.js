@@ -34,6 +34,7 @@
    names.forEach(function(n){var l=store[n];var d=document.createElement('div');d.style.cssText='border-bottom:1px solid #1e293b;padding:8px 0';var h=document.createElement('strong');h.style.cssText='font-size:13px;color:#e2e8f0';h.textContent=n;d.appendChild(h);var chips=document.createElement('div');chips.style.margin='4px 0';(l.findings||[]).forEach(function(f){var s=document.createElement('span');s.style.cssText='display:inline-block;background:#0f172a;border:1px solid #334155;border-radius:999px;padding:2px 8px;font-size:10px;color:#fbbf24;margin:0 4px 4px 0';s.textContent=f;chips.appendChild(s);});d.appendChild(chips);d.appendChild(rowButtons(l));el.appendChild(d);});
  }
  function inject(){
+   return; // per-card clicks are blocked by the app; top panel + history are the reliable surfaces
    document.querySelectorAll('textarea').forEach(function(t){
      if(t.getAttribute('data-checks-row'))return;var l=parse(t.value||'');if(!l)return;t.setAttribute('data-checks-row','1');
      var card=t.parentElement,anchor=null;
