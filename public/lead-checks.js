@@ -1,4 +1,6 @@
 (function(){
+ window.__LC_VER='13';
+ try{ var bd=document.createElement('div'); bd.id='lc_badge'; bd.textContent='lc13'; bd.style.cssText='position:fixed;top:2px;left:2px;z-index:10000;background:#16a34a;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px'; document.documentElement.appendChild(bd); }catch(e){}
  var store={}; var HIST=[]; try{HIST=JSON.parse(localStorage.getItem('ab_lead_history')||'[]');}catch(e){HIST=[];}
  var OFFER="Want it done for you? Research pack N15,000 (30 verified nearby prospects + gap report) or Full Setup N30,000 (profile + page + booking + review system). 50% deposit, written scope, before/after report. Reply FIX to start.";
  var BTN='padding:5px 10px;background:#334155;color:#fff;border:0;border-radius:6px;font-size:11px;cursor:pointer;margin:0 6px 4px 0';
@@ -91,5 +93,6 @@
    }).catch(function(){});
  }
  function boot(){scan();mergeSaved();addHist(Object.keys(store).map(function(k){return store[k];}));panel();renderHist();fetch('/api/lead-history',{headers:{'Authorization':'Bearer '+tok()}}).then(function(r){return r.json();}).then(function(d){if(d&&d.leads){addHist(d.leads);}panel();renderHist();}).catch(function(){});}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+ function safeBoot(){ try{ boot(); }catch(err){ try{ var ed=document.createElement('div'); ed.id='lc_err'; ed.textContent='LC ERROR: '+(err&&err.message?err.message:err); ed.style.cssText='position:fixed;top:20px;left:2px;right:2px;z-index:10000;background:#dc2626;color:#fff;font-size:11px;padding:6px;border-radius:6px;white-space:pre-wrap'; document.documentElement.appendChild(ed); }catch(e){} } }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safeBoot);else safeBoot();
 })();
