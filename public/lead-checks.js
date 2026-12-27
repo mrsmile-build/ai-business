@@ -45,14 +45,24 @@
 ');
  }
  function panel(){
-   var old=document.getElementById('lf_checks_panel'); if(old)old.remove(); return;
-   var host=document.querySelector('main')||document.getElementById('view')||document.body;
-   var el=document.getElementById('lf_checks_panel');
-   if(!el){el=document.createElement('div');el.id='lf_checks_panel';el.style.cssText='margin:12px 16px;background:#111c2e;border:1px solid #1e293b;border-radius:12px;padding:14px';host.insertBefore(el,host.firstChild);}
-   var names=Object.keys(store).slice(0,40);
-   if(!names.length){el.innerHTML='<p style="margin:0;font-size:12px;color:#64748b">Openers + free checks appear here after a search or from your saved history.</p>';return;}
-   el.innerHTML='<p style="margin:0 0 8px;font-size:12px;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;font-weight:700">Openers + free checks (saved per lead)</p>';
-   names.forEach(function(n){var l=store[n];var d=document.createElement('div');d.style.cssText='border-bottom:1px solid #1e293b;padding:8px 0';var h=document.createElement('strong');h.style.cssText='font-size:13px;color:#e2e8f0';h.textContent=n;d.appendChild(h);var chips=document.createElement('div');chips.style.margin='4px 0';(l.findings||[]).forEach(function(f){var s=document.createElement('span');s.style.cssText='display:inline-block;background:#0f172a;border:1px solid #334155;border-radius:999px;padding:2px 8px;font-size:10px;color:#fbbf24;margin:0 4px 4px 0';s.textContent=f;chips.appendChild(s);});d.appendChild(chips);d.appendChild(rowButtons(l));el.appendChild(d);});
+   var oldTop=document.getElementById('lf_checks_panel'); if(oldTop)oldTop.remove();
+   var sheet=document.getElementById('lf_sheet');
+   if(!sheet){
+     sheet=document.createElement('div'); sheet.id='lf_sheet';
+     sheet.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:72vh;overflow:auto;background:#0f172a;border-top:2px solid #3b82f6;border-radius:16px 16px 0 0;padding:14px 16px 80px;z-index:9998;display:none;box-shadow:0 -8px 30px rgba(0,0,0,.5)';
+     sheet.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:13px;color:#e2e8f0">Checks & offers (per lead)</strong><button id="lf_sheet_close" style="background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer">Close</button></div><div id="lf_sheet_list"></div>';
+     document.body.appendChild(sheet);
+     document.getElementById('lf_sheet_close').onclick=function(){sheet.style.display='none';};
+     var tg=document.createElement('button'); tg.id='lf_sheet_toggle'; tg.textContent='🧰 Checks & offers';
+     tg.style.cssText='position:fixed;right:12px;bottom:64px;z-index:9999;background:#3b82f6;color:#fff;border:0;border-radius:999px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+     tg.onclick=function(){sheet.style.display=(sheet.style.display==='none'?'block':'none'); panel();};
+     document.body.appendChild(tg);
+   }
+   var list=document.getElementById('lf_sheet_list'); if(!list)return;
+   var names=Object.keys(store).slice(0,60);
+   list.innerHTML='';
+   if(!names.length){list.innerHTML='<p style="font-size:12px;color:#64748b">Run a search or open history; leads appear here.</p>';return;}
+   names.forEach(function(n){var l=store[n];var d=document.createElement('div');d.style.cssText='border-bottom:1px solid #1e293b;padding:8px 0';var h=document.createElement('strong');h.style.cssText='font-size:13px;color:#e2e8f0';h.textContent=n;d.appendChild(h);var chips=document.createElement('div');chips.style.margin='4px 0';(l.findings||[]).forEach(function(f){var sp=document.createElement('span');sp.style.cssText='display:inline-block;background:#0f172a;border:1px solid #334155;border-radius:999px;padding:2px 8px;font-size:10px;color:#fbbf24;margin:0 4px 4px 0';sp.textContent=f;chips.appendChild(sp);});d.appendChild(chips);d.appendChild(rowButtons(l));list.appendChild(d);});
  }
  function inject(){
    document.querySelectorAll('textarea').forEach(function(t){
