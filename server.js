@@ -5529,7 +5529,7 @@ async function attachChecks(leads, service, uid){
       l.findings=f; l.opener=buildOpener(l,f,service); l.wa_link=waLink(l.phone,l.opener); l.message=l.opener;
       l.website_health=health[l.website]||null;
       const report=await generateDetailedReport(l,f);
-      rows.push({user_id:uid, lead_id:null, kind:'check_findings', payload:{name:l.name, findings:f, opener:l.opener}});
+      rows.push({user_id:uid, lead_id:null, kind:'check_findings', payload:{name:l.name, findings:f, opener:l.opener, phone:l.phone||'', wa_link:l.wa_link||'', city:l.city||'', type:l.type||l.category||''}});
       rows.push({user_id:uid, lead_id:null, kind:'check_report', payload:{name:l.name, report}});
     }
     if(rows.length){ try{ await supabase.from("lead_events").insert(rows); }catch(e){} }
@@ -5761,6 +5761,14 @@ app.get('/api/lead-report/:name', authMiddleware, async (req,res)=>{
     } else {
       res.status(404).json({error:'Report not found'});
     }
+  }catch(e){res.status(500).json({error:e.message});}
+});
+app.get("/api/lead-history", authMiddleware, async (req,res)=>{
+  try{
+    const r=await supabase.from("lead_events").select("payload,created_at").eq("user_id",req.user.id).eq("kind","check_findings").order("created_at",{ascending:false}).limit(300);
+    const seen={}; const out=[];
+    (r.data||[]).forEach(function(row){ var p=row.payload||{}; if(!p.name||seen[p.name])return; seen[p.name]=1; out.push({name:p.name,findings:p.findings||[],opener:p.opener||'',phone:p.phone||'',wa_link:p.wa_link||'',city:p.city||'',type:p.type||''}); });
+    res.json({leads:out});
   }catch(e){res.status(500).json({error:e.message});}
 });
 app.use((req, res) => {
