@@ -31,7 +31,7 @@
    inject();
  }
  var deb=null;
- new MutationObserver(function(){clearTimeout(deb);deb=setTimeout(scan,300);}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(function(){clearTimeout(deb);deb=setTimeout(scan,300);}).observe(document.documentElement,{childList:true,subtree:true});
  function tok(){return localStorage.getItem('token')||localStorage.getItem('ab_token')||localStorage.getItem('access_token')||'';}
  function copy(txt,btn,ok){
    var done=function(){if(btn){var t=btn.textContent;btn.textContent=ok||'Copied!';setTimeout(function(){btn.textContent=t;},1600);}};
@@ -84,6 +84,8 @@
      if(d&&d.report){copy(d.report,btn,'Copied!');}else{copy(fullReport(l),btn,'Copied!');}
    }).catch(function(){clearTimeout(to);copy(fullReport(l),btn,'Copied!');});
  }
+ window.__lcReport=function(btn){var n=decodeURIComponent(btn.getAttribute('data-n')||'');getReport(n,btn);};
+ window.__lcOffer=function(btn){copy(OFFER,btn);};
  var BTN='padding:5px 10px;background:#334155;color:#fff;border:0;border-radius:6px;font-size:11px;cursor:pointer;margin:0 6px 4px 0';
  function drawHist(){
    var qi=document.getElementById('lf_hist_q'); var q=(qi&&qi.value||'').toLowerCase();
@@ -119,8 +121,8 @@
      if(t.getAttribute('data-checks-row'))return;
      var l=parse(t.value||''); if(!l)return;
      t.setAttribute('data-checks-row','1');
-     var b1=document.createElement('button'); b1.textContent='Copy 5-point check'; b1.style.cssText=BTN; b1.setAttribute('data-lc','report'); b1.setAttribute('data-n',encodeURIComponent(l.name));
-     var b2=document.createElement('button'); b2.textContent='Copy offer'; b2.style.cssText=BTN; b2.setAttribute('data-lc','offer'); b2.setAttribute('data-n',encodeURIComponent(l.name));
+     var b1=document.createElement('button'); b1.textContent='Copy 5-point check'; b1.style.cssText=BTN; b1.setAttribute('data-lc','report'); b1.setAttribute('data-n',encodeURIComponent(l.name)); b1.setAttribute('onclick','__lcReport(this)');
+     var b2=document.createElement('button'); b2.textContent='Copy offer'; b2.style.cssText=BTN; b2.setAttribute('data-lc','offer'); b2.setAttribute('data-n',encodeURIComponent(l.name)); b2.setAttribute('onclick','__lcOffer(this)');
      var card=t.parentElement, anchor=null;
      for(var i=0;i<10&&card;i++){
        var bs=card.querySelectorAll?card.querySelectorAll('button'):[];
@@ -155,5 +157,6 @@
      };
    });
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan();panel();renderHist();});else{scan();panel();renderHist();}
+ function boot(){scan();addHist(Object.keys(store).map(function(k){return store[k];}));panel();renderHist();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
