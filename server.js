@@ -5509,7 +5509,7 @@ function findingsFor(l,h){
 function buildOpener(l,f,service){
   const area=(l.address||'').split(',').slice(-2,-1)[0]||'your area';
   const top=f.slice(0,2).join(' ');
-  return "Hi "+l.name+", I was looking at "+(l.type||'your business')+" in "+area+" and noticed: "+top+" I help businesses fix exactly this so customers can find you, trust you and book in one tap"+(service?(", with "+service):"")+". Can I send a free 5-point check of your profile? 2 minutes, no obligation.";
+  return "Hi "+l.name+", I was looking at "+(l.type||'your business')+" in "+area+" and noticed: "+top+" I help businesses fix exactly this so customers can find you, trust you and book in one tap"+(service?(", with "+service):"")+". Can I send a free visibility check of your profile? 2 minutes, no obligation.";
 }
 function waLink(phone,text){
   let d=String(phone||'').replace(/\D/g,'');
