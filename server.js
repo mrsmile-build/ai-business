@@ -6,6 +6,7 @@ const { createClient } = require("@supabase/supabase-js");
 const multer = require("multer");
 
 const app = express();
+app.set('trust proxy', 1);
 
 /* ---------------- AI OUTPUT CLEANER ---------------- */
 /*
@@ -4064,7 +4065,7 @@ async function sendEmail(to, subject, html){
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "Authorization": "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM || "AI Business <onboarding@resend.dev>", to: [to], subject: subject, html: html })
+      body: JSON.stringify({ from: process.env.EMAIL_FROM || "AI Business <hello@ai-business.com.ng>", to: [to], subject: subject, html: html })
     });
     if(!r.ok){ console.log("Email send failed", r.status, (await r.text()).slice(0,200)); return false; }
     return true;

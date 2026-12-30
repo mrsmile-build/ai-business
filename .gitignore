@@ -7,3 +7,4 @@ backup_current_ai_business/
 *.bak.*
 *.backup.*
 .backup-movebar/
+node_modules/

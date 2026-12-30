@@ -81,3 +81,4 @@ Tools change. Promises do not. AI Business is the customer ledger that survives 
 - [The Customer Journey: 8-stage curriculum](https://www.ai-business.com.ng/learn/customer-journey.html): find, approach, enquiries, follow-up, proposals, agreements, invoicing, retention.
 - [Business Card Maker](https://www.ai-business.com.ng/tools/quote-card.html): turn lessons, receipts and testimonials into branded shareable images for Status/IG/LinkedIn.
 - [Post Bank](https://www.ai-business.com.ng/marketing/post-bank.html): 10 ready posts covering every feature plus the done-for-you growth service.
+- [Example public business page](https://www.ai-business.com.ng/biz/demo-spa.html): services, prices, one-tap booking; Made with AI Business.
