@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Business Card Maker - turn lessons & receipts into shareable images | AI Business</title><meta name="description" content="Turn a business lesson, quote, receipt or testimonial into a branded shareable image for WhatsApp Status, Instagram and LinkedIn. Free, no signup, works on phone."><link rel="canonical" href="https://www.ai-business.com.ng/tools/quote-card.html"><style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:20px 16px 60px;max-width:820px;margin:auto;line-height:1.6}h1{font-size:24px}h2{font-size:17px;margin:20px 0 6px}p,li{font-size:14px;color:#cbd5e1}a{color:#60a5fa}textarea,input,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}button{padding:10px 16px;border:0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin:4px 6px 4px 0}canvas{width:100%;max-width:420px;border-radius:12px;display:block;margin:12px 0}.row{display:flex;flex-wrap:wrap;gap:8px}.meta{font-size:12px;color:#64748b}</style></head><body>
+<p class="meta"><a href="/resources/">Resources</a> · Business Growth tool</p>
+<h1>Business Card Maker</h1>
+<p>Turn a lesson, quote, receipt or testimonial into a branded image for WhatsApp Status, Instagram and LinkedIn. Every card can carry your name and a link back to your guide — so a post becomes traffic, not just likes.</p>
+<h2>Today's lesson + card</h2>
+<div id="daily" style="background:#111c2e;border:1px solid #334155;border-radius:10px;padding:12px"></div>
+<h2>Create your own</h2>
+<textarea id="q" rows="3" placeholder="Your quote / lesson / receipt, e.g. 'Recovered ₦45,000 from 3 quiet customers this week with one follow-up message.'"></textarea>
+<input id="attr" placeholder="Attribution / your name or business (optional)">
+<div class="row"><select id="style"><option value="parchment">Parchment / wise</option><option value="bold">Bold gradient</option><option value="dark">Minimal dark</option><option value="notebook">Notebook</option></select>
+<select id="size"><option value="1080x1350">Portrait (IG/Status)</option><option value="1080x1080">Square</option></select></div>
+<label style="font-size:13px"><input type="checkbox" id="brand" checked style="width:auto"> Add AI Business footer + link</label>
+<div class="row"><button id="render" style="background:#3b82f6;color:#fff">Render card</button><button id="dl" style="background:#22c55e;color:#fff">Download PNG</button><button id="share" style="background:#334155;color:#fff">Share</button><button id="copypost" style="background:#334155;color:#fff">Copy post text</button></div>
+<canvas id="cv" width="1080" height="1350"></canvas>
+<p class="meta">Tip: pair every card with a practical lesson and a link to the matching guide. Motivation opens the door; the lesson and the tool close it.</p>
+<script>
+var BANK=[
+ {q:"Customers don't buy from the best business. They buy from the one they remember at the right moment.",l:"Follow up within 24h; silence is where sales die.",g:"/resources/how-to-handle-customers-who-say-i-ll-get-back-to-you.html"},
+ {q:"An enquiry is not a sale. The fortune is in the follow-up.",l:"Reply fast, confirm scope, then ask for the deposit.",g:"/resources/how-to-turn-whatsapp-chats-into-sales-records-a-complete-gui.html"},
+ {q:"Indexed is not discovered. Useful is discovered.",l:"One clear topic per page; link related pages together.",g:"/resources/business-visibility-check.html"},
+ {q:"Receipts build trust faster than claims.",l:"Post one real win weekly; ask permission first.",g:"/resources/how-to-get-your-first-testimonial-without-asking-for-it.html"},
+ {q:"A verbal yes is not a deal. Write the six fields.",l:"Scope, price, timeline, payment, responsibilities, exit.",g:"/resources/the-six-fields-that-protect-you-in-any-small-business-agreement.html"},
+ {q:"Don't mix personal and business money. Pay yourself a draw.",l:"Separate account + weekly 10-minute sort = real profit.",g:"/resources/how-to-keep-business-personal-money-separate.html"},
+ {q:"Reviews are compound interest on trust.",l:"Ask each happy customer once, same day, direct link.",g:"/resources/how-to-get-more-google-reviews-for-your-business.html"},
+ {q:"Your next customer is already in your phone.",l:"Message 3 quiet contacts today with one useful idea.",g:"/resources/your-first-customer-is-already-in-your-phone.html"}
+];
+var day=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+var today=BANK[day%BANK.length];
+document.getElementById('daily').innerHTML='<p style="margin:0 0 6px;font-size:15px;color:#e2e8f0">"'+today.q+'"</p><p style="margin:0 0 6px;font-size:13px;color:#94a3b8">Lesson: '+today.l+'</p><a href="'+today.g+'">Read the guide →</a>';
+document.getElementById('q').value=today.q;
+var cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function wrap(text,max){var words=text.split(/\s+/),lines=[],cur='';words.forEach(function(w){var t=cur?cur+' '+w:w;if(cx.measureText(t).width>max&&cur){lines.push(cur);cur=w;}else cur=t;});if(cur)lines.push(cur);return lines;}
+function render(){
+  var sz=document.getElementById('size').value.split('x');cv.width=+sz[0];cv.height=+sz[1];
+  var st=document.getElementById('style').value,W=cv.width,H=cv.height;
+  var bg,fg,accent,font;
+  if(st==='parchment'){bg='#e8d9b5';fg='#2b2b2b';accent='#b8860b';font='Georgia,serif';}
+  else if(st==='bold'){var g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#7c3aed');g.addColorStop(1,'#db2777');bg=g;fg='#ffffff';accent='#fde047';font='system-ui,sans-serif';}
+  else if(st==='notebook'){bg='#f5f1e6';fg='#1f2937';accent='#2563eb';font='"Comic Sans MS",cursive';}
+  else {bg='#0b1220';fg='#e2e8f0';accent='#3b82f6';font='system-ui,sans-serif';}
+  cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+  if(st==='notebook'){cx.strokeStyle='rgba(37,99,235,.25)';cx.lineWidth=2;for(var y=140;y<H-160;y+=64){cx.beginPath();cx.moveTo(60,y);cx.lineTo(W-60,y);cx.stroke();}}
+  var q=document.getElementById('q').value||today.q;
+  var fs=Math.round(W/16);cx.font='700 '+fs+'px '+font;cx.fillStyle=fg;cx.textBaseline='top';
+  var lines=wrap(q,W-160);var y=Math.max(120,(H-160-lines.length*fs*1.35)/2);
+  lines.forEach(function(ln){cx.fillText(ln,80,y);y+=fs*1.35;});
+  cx.fillStyle=accent;cx.fillRect(80,y+20,180,8);
+  var attr=document.getElementById('attr').value;
+  if(attr){cx.font='600 '+Math.round(W/26)+'px '+font;cx.fillStyle=fg;cx.fillText('— '+attr,80,y+60);}
+  if(document.getElementById('brand').checked){cx.font='600 '+Math.round(W/34)+'px '+font;cx.fillStyle=st==='bold'?'rgba(255,255,255,.85)':accent;cx.fillText('AI Business · ai-business.com.ng',80,H-90);}
+}
+document.getElementById('render').onclick=render;
+document.getElementById('dl').onclick=function(){render();var a=document.createElement('a');a.download='business-card.png';a.href=cv.toDataURL('image/png');a.click();};
+document.getElementById('share').onclick=function(){render();cv.toBlob(function(b){var f=new File([b],'card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:document.getElementById('q').value}).catch(function(){});}else{window.open('https://wa.me/?text='+encodeURIComponent(document.getElementById('q').value+' https://www.ai-business.com.ng/tools/quote-card.html'));}});};
+document.getElementById('copypost').onclick=function(){var t=document.getElementById('q').value+'\n\nLesson: '+today.l+'\nFree tool + guide: https://www.ai-business.com.ng'+today.g;function done(){this.textContent='Copied';}.bind(this);if(navigator.clipboard)navigator.clipboard.writeText(t).then(done.bind(this),done.bind(this));else done.call(this);};
+render();
+</script></body></html>
