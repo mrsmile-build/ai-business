@@ -1,21 +1,51 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auto Demo Reel - record your screen, post the video | AI Business</title><meta name="robots" content="noindex"><style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}.cap{background:#1d4ed8;color:#fff;font-size:17px;font-weight:700;padding:14px 16px;text-align:center;min-height:52px}.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:16px}.card{background:#111c2e;border:1px solid #334155;border-radius:14px;padding:18px;max-width:420px;width:100%;font-size:15px;line-height:1.6}.bar{height:5px;background:#1e293b}.fill{height:5px;background:#22c55e;width:0}.wm{position:fixed;bottom:8px;right:10px;font-size:10px;color:#475569}.ctl{position:fixed;bottom:8px;left:10px}.ctl button{background:#334155;color:#fff;border:0;border-radius:6px;padding:6px 10px;font-size:12px;margin-right:6px}h3{margin:0 0 8px;font-size:17px}.g{color:#22c55e}.y{color:#fbbf24}.b{display:inline-block;background:#22c55e;color:#fff;border-radius:8px;padding:8px 14px;font-weight:700;margin-top:8px}</style></head><body>
-<div class="cap" id="cap"></div><div class="bar"><div class="fill" id="fill"></div></div>
-<div class="stage"><div class="card" id="card"></div></div>
-<div class="wm">SAMPLE DATA · ai-business.com.ng</div>
-<div class="ctl"><button id="pp">Pause</button><button id="rs">Restart</button></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo Reel - download a 30s product video | AI Business</title><meta name="robots" content="noindex"><style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:16px;max-width:520px;margin:auto}h1{font-size:20px}p{font-size:13px;color:#94a3b8}canvas{width:100%;max-width:340px;border-radius:12px;display:block;margin:10px auto;background:#0b1220}button{padding:10px 14px;border:0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin:4px 6px 4px 0}select{padding:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155}#st{font-size:13px;color:#22c55e;min-height:20px;margin:8px 0}a.dl{display:inline-block;background:#22c55e;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700;margin:6px 0}</style></head><body>
+<h1>Demo Reel (30 seconds, silent)</h1>
+<p>Tap <b>Record &amp; download</b>. It plays once and saves a video file. If your browser saves <b>.webm</b> and WhatsApp/Instagram rejects it, use your phone's screen recorder while it plays instead - that always gives MP4.</p>
+<select id="ratio"><option value="1080x1920">9:16 Status / Reels / Shorts</option><option value="1080x1350">4:5 X / LinkedIn feed</option><option value="1080x1080">1:1 square</option></select>
+<div><button id="rec" style="background:#dc2626;color:#fff">● Record &amp; download</button><button id="play" style="background:#334155;color:#fff">▶ Preview loop</button></div>
+<div id="st"></div><div id="out"></div>
+<canvas id="cv" width="1080" height="1920"></canvas>
 <script>
 var S=[
- ["Finding customers used to take days of scrolling Maps.",'<h3>🎯 Lead Finder</h3>Business: <b>Online visibility</b><br>Target: <b>Spa / Wellness</b> · Ikeja, Lagos<br><span class="b">🔍 Find Leads</span>'],
- ["15 real businesses in seconds — phone, reviews, fit score.",'<h3>Results (sample)</h3>⭐ 4.9 (8 reviews) · <span class="y">🔥 90% fit</span><br>📞 0816 054 5461<br><br>⭐ 4.7 (36 reviews) · 78% fit<br>📞 0702 521 5585'],
- ["One tap: a check written from THEIR real gaps. No blast.",'<h3>📋 Visibility check</h3>1) Listing — OK: phone present<br>2) Website — <span class="y">GAP: no meta description</span><br>3) Reviews — <span class="y">only 8 → ask same-day</span><br><b>Priority: fix snippet, request 10 reviews</b>'],
- ["You approve. You send. Nothing sends itself.",'<h3>💬 Draft (sample)</h3>"Hi, I checked your profile — your Google snippet is blank. Can I send a free 2-minute check?"<br><span class="b">Send WhatsApp</span>'],
- ["Every reply logged. Quiet customers flagged. Nothing forgotten.",'<h3>📜 Customer memory</h3>Replied ✓ · No reply → nudge day 3<br>Won: ₦30,000 setup<br><span class="g">Pulse: 5 sent · 2 replies · 1 won</span>'],
- ["AI Business — find customers. Keep every enquiry.",'<h3 style="font-size:22px;text-align:center">📊 AI Business</h3><p style="text-align:center">Free to start · you approve every message<br><b>ai-business.com.ng</b></p>']
+["Finding customers used to take days of scrolling Maps.","🎯 Lead Finder",["Business: Online visibility","Target: Spa / Wellness - Ikeja, Lagos","","[ Find Leads + Generate Messages ]"]],
+["15 real businesses in seconds: phone, reviews, fit score.","Results (sample)",["4.9 stars (8 reviews) - 90% fit","Phone: 0816 054 5461","","4.7 stars (36 reviews) - 78% fit","Phone: 0702 521 5585"]],
+["One tap: a check written from THEIR real gaps. No blast.","Visibility check",["1) Listing - OK: phone present","2) Website - GAP: no meta description","3) Reviews - only 8, ask same-day","","Priority: fix snippet, request 10 reviews"]],
+["You approve. You send. Nothing sends itself.","Draft (sample)",["\"Hi, I checked your profile - your","Google snippet is blank. Can I send","a free 2-minute check?\"","","[ Send WhatsApp ]"]],
+["Every reply logged. Quiet customers flagged.","Customer memory",["Replied - logged","No reply - nudge on day 3","Won: N30,000 setup","","Pulse: 5 sent - 2 replies - 1 won"]],
+["AI Business: find customers. Keep every enquiry.","AI Business",["Free to start","You approve every message","","ai-business.com.ng"]]
 ];
-var i=0,t=0,DUR=6000,paused=false;
-function show(){document.getElementById('cap').textContent=S[i][0];document.getElementById('card').innerHTML=S[i][1];}
-show();
-setInterval(function(){if(paused)return;t+=100;document.getElementById('fill').style.width=(t/DUR*100)+'%';if(t>=DUR){t=0;i=(i+1)%S.length;show();}},100);
-document.getElementById('pp').onclick=function(){paused=!paused;this.textContent=paused?'Play':'Pause';};
-document.getElementById('rs').onclick=function(){i=0;t=0;show();};
+var PER=5000,TOTAL=S.length*PER,cv=document.getElementById('cv'),cx=cv.getContext('2d'),start=0,raf=null,rec=null,chunks=[],recording=false;
+function wrap(t,max,f){cx.font=f;var w=t.split(' '),L=[],c='';w.forEach(function(x){var n=c?c+' '+x:x;if(cx.measureText(n).width>max&&c){L.push(c);c=x;}else c=n;});if(c)L.push(c);return L;}
+function draw(el){
+ var W=cv.width,H=cv.height,i=Math.min(S.length-1,Math.floor(el/PER)),s=S[i];
+ cx.fillStyle='#0b1220';cx.fillRect(0,0,W,H);
+ var bandH=Math.round(H*0.17);cx.fillStyle='#1d4ed8';cx.fillRect(0,0,W,bandH);
+ var cf='700 '+Math.round(W/23)+'px sans-serif';var cl=wrap(s[0],W-120,cf);cx.font=cf;cx.fillStyle='#fff';cx.textBaseline='top';
+ var cy=(bandH-cl.length*(W/23)*1.25)/2;cl.forEach(function(l){cx.fillText(l,60,cy);cy+=(W/23)*1.25;});
+ cx.fillStyle='#1e293b';cx.fillRect(0,bandH,W,10);cx.fillStyle='#22c55e';cx.fillRect(0,bandH,W*(el/TOTAL),10);
+ var cardY=bandH+Math.round(H*0.08),cardH=Math.round(H*0.55);
+ cx.fillStyle='#111c2e';cx.fillRect(60,cardY,W-120,cardH);cx.strokeStyle='#334155';cx.lineWidth=3;cx.strokeRect(60,cardY,W-120,cardH);
+ cx.fillStyle='#e2e8f0';cx.font='700 '+Math.round(W/17)+'px sans-serif';cx.fillText(s[1],110,cardY+60);
+ cx.font=Math.round(W/26)+'px sans-serif';var y=cardY+60+Math.round(W/12);
+ s[2].forEach(function(l){if(l.indexOf('GAP')>-1||l.indexOf('only 8')>-1)cx.fillStyle='#fbbf24';else if(l.indexOf('OK')>-1||l.indexOf('Won')>-1||l.indexOf('Pulse')>-1||l.indexOf('ai-business')>-1)cx.fillStyle='#22c55e';else if(l.indexOf('[')===0)cx.fillStyle='#60a5fa';else cx.fillStyle='#cbd5e1';cx.fillText(l,110,y);y+=Math.round(W/19);});
+ cx.fillStyle='#475569';cx.font=Math.round(W/36)+'px sans-serif';cx.fillText('SAMPLE DATA - ai-business.com.ng',60,H-70);
+ cx.fillText((i+1)+' / '+S.length,W-160,H-70);
+}
+function loop(ts){if(!start)start=ts;var el=ts-start;if(el>=TOTAL){draw(TOTAL-1);if(recording){stopRec();}else{start=0;raf=requestAnimationFrame(loop);}return;}draw(el);raf=requestAnimationFrame(loop);}
+function preview(){stopRec();recording=false;start=0;if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function pick(){var t=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];for(var i=0;i<t.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t[i]))return t[i];}return '';}
+function stopRec(){recording=false;if(raf)cancelAnimationFrame(raf);raf=null;if(rec&&rec.state!=='inactive')rec.stop();}
+document.getElementById('play').onclick=preview;
+document.getElementById('rec').onclick=function(){
+ var r=document.getElementById('ratio').value.split('x');cv.width=+r[0];cv.height=+r[1];
+ var mt=pick();var st=document.getElementById('st');document.getElementById('out').innerHTML='';
+ if(!mt||!cv.captureStream){st.textContent='This browser cannot record video. Use your phone screen recorder while Preview plays.';preview();return;}
+ chunks=[];rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:4000000});
+ rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+ rec.onstop=function(){var ext=mt.indexOf('mp4')>-1?'mp4':'webm';var b=new Blob(chunks,{type:mt});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download='ai-business-demo.'+ext;a.click();
+  st.textContent='Saved ai-business-demo.'+ext+(ext==='webm'?' - if WhatsApp/IG rejects it, screen-record the preview instead (MP4).':' - ready to post.');
+  document.getElementById('out').innerHTML='<a class="dl" href="'+u+'" download="ai-business-demo.'+ext+'">Download again</a>';};
+ recording=true;start=0;rec.start();st.textContent='Recording 30s... keep this tab open and visible.';if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+};
+draw(0);
 </script></body></html>
