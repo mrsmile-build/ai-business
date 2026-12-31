@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auto Demo Reel - record your screen, post the video | AI Business</title><meta name="robots" content="noindex"><style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}.cap{background:#1d4ed8;color:#fff;font-size:17px;font-weight:700;padding:14px 16px;text-align:center;min-height:52px}.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:16px}.card{background:#111c2e;border:1px solid #334155;border-radius:14px;padding:18px;max-width:420px;width:100%;font-size:15px;line-height:1.6}.bar{height:5px;background:#1e293b}.fill{height:5px;background:#22c55e;width:0}.wm{position:fixed;bottom:8px;right:10px;font-size:10px;color:#475569}.ctl{position:fixed;bottom:8px;left:10px}.ctl button{background:#334155;color:#fff;border:0;border-radius:6px;padding:6px 10px;font-size:12px;margin-right:6px}h3{margin:0 0 8px;font-size:17px}.g{color:#22c55e}.y{color:#fbbf24}.b{display:inline-block;background:#22c55e;color:#fff;border-radius:8px;padding:8px 14px;font-weight:700;margin-top:8px}</style></head><body>
+<div class="cap" id="cap"></div><div class="bar"><div class="fill" id="fill"></div></div>
+<div class="stage"><div class="card" id="card"></div></div>
+<div class="wm">SAMPLE DATA · ai-business.com.ng</div>
+<div class="ctl"><button id="pp">Pause</button><button id="rs">Restart</button></div>
+<script>
+var S=[
+ ["Finding customers used to take days of scrolling Maps.",'<h3>🎯 Lead Finder</h3>Business: <b>Online visibility</b><br>Target: <b>Spa / Wellness</b> · Ikeja, Lagos<br><span class="b">🔍 Find Leads</span>'],
+ ["15 real businesses in seconds — phone, reviews, fit score.",'<h3>Results (sample)</h3>⭐ 4.9 (8 reviews) · <span class="y">🔥 90% fit</span><br>📞 0816 054 5461<br><br>⭐ 4.7 (36 reviews) · 78% fit<br>📞 0702 521 5585'],
+ ["One tap: a check written from THEIR real gaps. No blast.",'<h3>📋 Visibility check</h3>1) Listing — OK: phone present<br>2) Website — <span class="y">GAP: no meta description</span><br>3) Reviews — <span class="y">only 8 → ask same-day</span><br><b>Priority: fix snippet, request 10 reviews</b>'],
+ ["You approve. You send. Nothing sends itself.",'<h3>💬 Draft (sample)</h3>"Hi, I checked your profile — your Google snippet is blank. Can I send a free 2-minute check?"<br><span class="b">Send WhatsApp</span>'],
+ ["Every reply logged. Quiet customers flagged. Nothing forgotten.",'<h3>📜 Customer memory</h3>Replied ✓ · No reply → nudge day 3<br>Won: ₦30,000 setup<br><span class="g">Pulse: 5 sent · 2 replies · 1 won</span>'],
+ ["AI Business — find customers. Keep every enquiry.",'<h3 style="font-size:22px;text-align:center">📊 AI Business</h3><p style="text-align:center">Free to start · you approve every message<br><b>ai-business.com.ng</b></p>']
+];
+var i=0,t=0,DUR=6000,paused=false;
+function show(){document.getElementById('cap').textContent=S[i][0];document.getElementById('card').innerHTML=S[i][1];}
+show();
+setInterval(function(){if(paused)return;t+=100;document.getElementById('fill').style.width=(t/DUR*100)+'%';if(t>=DUR){t=0;i=(i+1)%S.length;show();}},100);
+document.getElementById('pp').onclick=function(){paused=!paused;this.textContent=paused?'Play':'Pause';};
+document.getElementById('rs').onclick=function(){i=0;t=0;show();};
+</script></body></html>
