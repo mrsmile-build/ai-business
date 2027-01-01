@@ -6,7 +6,7 @@
    var sec=null;
    document.querySelectorAll('section,div').forEach(function(el){if(!sec&&/testimonial/i.test((el.id||'')+' '+(el.className||'')))sec=el;});
    if(!sec){document.querySelectorAll('h2,h3').forEach(function(h){if(!sec&&/what business owners say|testimonial/i.test(h.textContent))sec=h.closest('section')||h.parentElement;});}
-   if(sec){var cards=sec.querySelectorAll('figure,blockquote,[class*="card"],[class*="testimonial"]');if(cards.length<3)sec.style.display='none';}
+   if(sec){var cards=sec.querySelectorAll('figure,blockquote,[class*="card"],[class*="testimonial"]');if(cards.length<1)sec.style.display='none';}
    // 2) kill placeholder stats
    document.querySelectorAll('*').forEach(function(el){
      if(el.children.length)return;
